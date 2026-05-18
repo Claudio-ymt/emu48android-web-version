@@ -102,7 +102,14 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-    margin-top: -18%;             /* esconde topo no mobile */
+  }
+  
+  /* Cortes da calculadora apenas no mobile */
+  @media (max-width: 767px) {
+    #canvas {
+      margin-top: -18%;             /* esconde topo no mobile */
+      margin-bottom: -10%;          /* esconde rodape no mobile */
+    }
   }
   
   .info {
@@ -169,21 +176,24 @@
     font-size: 0.95em;
   }
   
-  .ad-fixed {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: #000;
-    border-top: 1px solid #333;
+  /* Ad slot inline - entre calculadora e info */
+  .ad-inline {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #666;
-    font-size: 0.85em;
-    z-index: 100;
-    padding-bottom: env(safe-area-inset-bottom);
+    margin: 16px auto;
+    padding: 0 16px;
+    min-height: 90px;
+    max-width: 728px;
+  }
+  
+  .ad-inline:empty::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 90px;
+    border: 1px dashed #2a2a2a;
+    border-radius: 4px;
   }
   
   /* Bot?es de scroll flutuantes (apenas mobile) */
@@ -199,11 +209,11 @@
   }
   
   .scroll-btn {
-    width: 50px;
-    height: 50px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    background: rgba(25, 40, 70, 0.75);
-    border: 1px solid rgba(80, 120, 180, 0.5);
+    background: rgba(30, 30, 30, 0.85);
+    border: none;
     color: #fff;
     font-size: 20px;
     display: flex;
@@ -213,11 +223,11 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
   
   .scroll-btn:active {
-    background: rgba(40, 65, 110, 0.9);
+    background: rgba(60, 60, 60, 0.95);
   }
   
   /* Tela de loading */
@@ -273,20 +283,16 @@
     }
     
     .calc-wrap {
-      height: calc(100vh - 90px);   /* viewport menos ad e padding */
+      height: calc(100vh - 180px);  /* viewport menos espaco do ad embaixo */
       align-items: center;
+      overflow: visible;
     }
     
     #canvas {
-      width: auto !important;        /* sobrescreve qualquer width inline */
+      width: auto !important;
       height: 100% !important;
-      max-height: calc(100vh - 90px);
+      max-height: calc(100vh - 180px);
       max-width: 95vw;
-      margin-top: 0 !important;      /* desfaz o corte do mobile */
-    }
-
-    .calc-wrap {
-      overflow: visible;             /* mostra tudo no desktop */
     }
     
     .scroll-btns {
@@ -307,6 +313,9 @@
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
   </div>
 
+  <div class="ad-inline" id="adSlot">
+    <!-- AdSense code goes here when ready -->
+  </div>
 
   <section class="info">
     <h1>HP 50g Online</h1>
@@ -340,12 +349,6 @@
       <p>You can also open an issue on the <a href="https://github.com/Claudio-ymt/emu48android/issues" target="_blank" rel="noopener">GitHub repository</a>.</p>
     </details>
   </section>
-
-  <!-- Ad slot hidden for now - re-enable when ads are configured
-  <div class="ad-fixed">
-    [ad space]
-  </div>
-  -->
 
   <div class="scroll-btns">
     <button class="scroll-btn" id="scrollUpBtn" aria-label="Scroll up">
