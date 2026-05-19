@@ -283,16 +283,19 @@
     }
     
     .calc-wrap {
-      height: calc(100vh - 180px);  /* viewport menos espaco do ad embaixo */
-      align-items: center;
-      overflow: visible;
+      height: calc(100vh - 130px);  /* viewport menos espaco do ad embaixo */
+      align-items: flex-start;       /* gruda no topo em vez de centralizar */
+      overflow: hidden;              /* permite cortar topo e base no desktop */
+      margin-top: -8px;              /* gruda no topo da pagina */
     }
     
     #canvas {
       width: auto !important;
-      height: 100% !important;
-      max-height: calc(100vh - 180px);
+      height: calc(100vh - 90px) !important;   /* altura aumentada apos cortes */
+      max-height: calc(100vh - 90px);
       max-width: 95vw;
+      margin-top: -1% !important;    /* leve corte do topo no desktop */
+      margin-bottom: -3% !important; /* corte da base apos "CANCEL" */
     }
     
     .scroll-btns {
