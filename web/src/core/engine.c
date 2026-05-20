@@ -657,8 +657,8 @@ UpdateContrast(Chipset.contrast);
                                 if ((s_emcc_yield_ctr & 0x3FFF) == 0) {
                                         web_yield_to_browser();
                                 }
-                                // Lighter input-only yield between full renders.
-                                else if ((s_emcc_yield_ctr & 0x0FFF) == 0) {
+                                // Lighter input-only yield halfway between full renders.
+                                else if ((s_emcc_yield_ctr & 0x1FFF) == 0) {
                                         web_poll_input_only();
                                 }
                         }
