@@ -331,12 +331,6 @@ static LRESULT OnPaint(HWND hWindow) {
 
     static int s_onpaint_ctr = 0;
     s_onpaint_ctr++;
-    if (s_onpaint_ctr <= 3) {
-        LOGD("OnPaint #%d: hPaintDC=%p Paint.rcPaint=(%d,%d,%d,%d) hMainDC=%p hLcdDC=%p",
-             s_onpaint_ctr, (void*)hPaintDC,
-             Paint.rcPaint.left, Paint.rcPaint.top, Paint.rcPaint.right, Paint.rcPaint.bottom,
-             (void*)hMainDC, (void*)hLcdDC);
-    }
 
    if (hMainDC != NULL)
     {
@@ -418,12 +412,6 @@ static LRESULT OnKeyUp(int nVirtKey, LPARAM lKeyData) {
 void draw(void) {
     static int s_draw_log_ctr = 0;
     s_draw_log_ctr++;
-    if (s_draw_log_ctr <= 3 || (s_draw_log_ctr % 60) == 0) {
-        LOGD("draw() call #%d: hMainDC=%p hLcdDC=%p hWindowDC=%p nBackgroundW=%d nBackgroundH=%d nLcdX=%d nLcdY=%d",
-             s_draw_log_ctr,
-             (void*)hMainDC, (void*)hLcdDC, (void*)hWindowDC,
-             nBackgroundW, nBackgroundH, nLcdX, nLcdY);
-    }
     OnPaint(NULL);
 }
 
@@ -507,30 +495,74 @@ static int sdlKeyToWinVirtKey(SDL_Keycode key) {
 // Main loop driven by Emscripten
 // ---------------------------------------------------------------------
 
+static int web_drain_sdl_events(void) {
+    int handled = 0;
+    SDL_Event ev;
+    while (SDL_PollEvent(&ev)) {
+        switch (ev.type) {
+            case SDL_MOUSEBUTTONDOWN:
+                if (ev.button.button == SDL_BUTTON_LEFT) {
+                    buttonDown(ev.button.x, ev.button.y);
+                    handled = 1;
+                }
+                break;
+            case SDL_MOUSEBUTTONUP:
+                if (ev.button.button == SDL_BUTTON_LEFT) {
+                    buttonUp(ev.button.x, ev.button.y);
+                    handled = 1;
+                }
+                break;
+            case SDL_KEYDOWN: {
+                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
+                if (virtKey) {
+                    keyDown(virtKey);
+                    handled = 1;
+                }
+                break;
+            }
+            case SDL_KEYUP: {
+                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
+                if (virtKey) {
+                    keyUp(virtKey);
+                    handled = 1;
+                }
+                break;
+            }
+            default: break;
+        }
+    }
+    return handled;
+}
+
+void web_poll_input_only(void) {
+    if (web_drain_sdl_events() && nState == SM_RUN) {
+        draw();
+        if (webMainScreenPixels && gTexture && gRenderer) {
+            SDL_UpdateTexture(gTexture, NULL, webMainScreenPixels, webMainScreenStride);
+            SDL_RenderClear(gRenderer);
+            SDL_RenderCopy(gRenderer, gTexture, NULL, NULL);
+            SDL_RenderPresent(gRenderer);
+        }
+    }
+    emscripten_sleep(0);
+}
+
 // =====================================================================
 // web_yield_to_browser
 // --------------------------------------------------------------------
-// Called from inside the CPU opcode loop (every ~8192 opcodes) via
-// engine.c's Emscripten hook. Each invocation:
-//   1. Blits the emulator's internal DCs into our pixel buffer (draw)
-//   2. Pushes that buffer to the SDL canvas
-//   3. Drains SDL event queue (mouse, keyboard)
-//   4. Yields to the browser event loop via emscripten_sleep(0)
-// This is the equivalent of "one frame" of the emulator under WASM.
+// Called from inside the CPU opcode loop via engine.c's Emscripten hook.
+// This is the full browser yield: timers, render, event drain, and sleep.
 // =====================================================================
 void web_yield_to_browser(void) {
-    // 0. Pump pending timers (display update timer, battery, etc.)
-    //    Replacement for the background thread that doesn't work under
-    //    single-threaded Asyncify.
     extern void web_pump_timers(void);
     web_pump_timers();
 
-   // 1. Paint emulator state into our pixel buffer
+    web_drain_sdl_events();
+
     if (nState == SM_RUN) {
         draw();
     }
 
-    // 2. Push buffer to the SDL canvas
     if (webMainScreenPixels && gTexture && gRenderer) {
         SDL_UpdateTexture(gTexture, NULL, webMainScreenPixels, webMainScreenStride);
         SDL_RenderClear(gRenderer);
@@ -538,33 +570,6 @@ void web_yield_to_browser(void) {
         SDL_RenderPresent(gRenderer);
     }
 
-    // 3. Drain SDL events
-    SDL_Event ev;
-    while (SDL_PollEvent(&ev)) {
-        switch (ev.type) {
-            case SDL_MOUSEBUTTONDOWN:
-                if (ev.button.button == SDL_BUTTON_LEFT)
-                    buttonDown(ev.button.x, ev.button.y);
-                break;
-            case SDL_MOUSEBUTTONUP:
-                if (ev.button.button == SDL_BUTTON_LEFT)
-                    buttonUp(ev.button.x, ev.button.y);
-                break;
-            case SDL_KEYDOWN: {
-                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
-                if (virtKey) keyDown(virtKey);
-                break;
-            }
-            case SDL_KEYUP: {
-                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
-                if (virtKey) keyUp(virtKey);
-                break;
-            }
-            default: break;
-        }
-    }
-
-    // 4. Yield to browser
     emscripten_sleep(0);
 }
 

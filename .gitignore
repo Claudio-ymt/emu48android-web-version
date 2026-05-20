@@ -8,3 +8,4 @@
 .externalNativeBuild
 /app/.cxx
 /app/release
+/web/assets/rom.50g
