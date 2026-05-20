@@ -380,12 +380,13 @@
           var buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
           var source = ctx.createBufferSource();
           var gain = ctx.createGain();
+          var now = ctx.currentTime || 0;
           source.buffer = buffer;
           gain.gain.value = 0.0001;
           source.connect(gain);
           gain.connect(ctx.destination);
-          source.start(0);
-          source.stop(0);
+          source.start(now);
+          source.stop(now + 0.001);
           source.onended = function() {
             source.disconnect();
             gain.disconnect();
@@ -506,11 +507,13 @@
         }
       };
 
-      document.addEventListener('pointerdown', unlockAudio, { once: true });
-      document.addEventListener('keydown', unlockAudio, { once: true });
-      document.addEventListener('touchstart', unlockAudio, { once: true });
-      document.addEventListener('touchend', unlockAudio, { once: true });
-      document.addEventListener('click', unlockAudio, { once: true });
+      var audioUnlockOptions = { once: true, capture: true, passive: false };
+      document.addEventListener('pointerdown', unlockAudio, audioUnlockOptions);
+      document.addEventListener('mousedown', unlockAudio, audioUnlockOptions);
+      document.addEventListener('keydown', unlockAudio, audioUnlockOptions);
+      document.addEventListener('touchstart', unlockAudio, audioUnlockOptions);
+      document.addEventListener('touchend', unlockAudio, audioUnlockOptions);
+      document.addEventListener('click', unlockAudio, audioUnlockOptions);
 
       function calculatorBeepEnabled() {
         if (!window.Module || typeof Module._is_calculator_beep_enabled !== 'function') return true;
@@ -654,7 +657,7 @@
         });
       };
 
-      var assetVersion = '20260520-mobileaudio1';
+      var assetVersion = '20260520-mobileaudio2';
 
       var Module = window.Module = {
         locateFile: function(path, prefix) {
@@ -714,7 +717,7 @@
       downBtn.addEventListener('click', function() { scrollBy(1); });
     })();
   </script>
-  <script src="emu48.js?v=20260520-mobileaudio1"></script>
+  <script src="emu48.js?v=20260520-mobileaudio2"></script>
 </body>
 </html>
 
