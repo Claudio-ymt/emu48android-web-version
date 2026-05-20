@@ -719,8 +719,8 @@ UpdateContrast(Chipset.contrast);
                                 static unsigned int s_pc_trace_idx = 0;
                                 s_pc_trace[s_pc_trace_idx] = Chipset.pc;
                                 s_pc_trace_idx = (s_pc_trace_idx + 1) % PC_TRACE_SIZE;
-                                // yield every 16384 opcodes for faster UI response
-                                if ((++s_emcc_yield_ctr & 0x3FFF) == 0) {
+                                // yield every 8192 opcodes to balance boot speed and input response
+                                if ((++s_emcc_yield_ctr & 0x1FFF) == 0) {
                                         web_yield_to_browser();
                                 }
 

@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # build.ps1 — equivalente PowerShell do Makefile
 # Uso:
 #   .\build.ps1          → compila
@@ -103,7 +103,7 @@ $EmFlags = @(
     "-s", "EXIT_RUNTIME=0",
     "-s", "ASYNCIFY",
     "-s", "FORCE_FILESYSTEM=1",
-    "-s", "EXPORTED_FUNCTIONS=['_main','_persist_state_now']",
+    "-s", "EXPORTED_FUNCTIONS=['_main','_persist_state_now','_is_calculator_beep_enabled','_is_calculator_key_click_enabled','_web_key_down','_web_key_up']",
     "-s", "EXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','FS_readFile','IDBFS']",
     "-lidbfs.js",
     "--preload-file", "$AssetDir@/assets"

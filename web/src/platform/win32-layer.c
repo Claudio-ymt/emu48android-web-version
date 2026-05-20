@@ -25,6 +25,10 @@
 #include "emu.h"
 #include "core/lodepng.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 // ====== Web build: Android-specific globals removed ======
 // extern JavaVM *java_machine;            -> no JVM in browser
 // extern jobject bitmapMainScreen;        -> SDL_Texture is used instead (in web-emu.c)
@@ -2625,7 +2629,14 @@ BOOL EndPaint(HWND hWnd, CONST PAINTSTRUCT *lpPaint) {
 // Window
 
 BOOL WINAPI MessageBeep(UINT uType) {
-	//TODO System beep
+#ifdef __EMSCRIPTEN__
+	EM_ASM({
+		var beepEnabled = typeof window.emu50gCalculatorBeepEnabled !== 'function' || window.emu50gCalculatorBeepEnabled();
+		if (beepEnabled && typeof window.emu50gPlayBeep === 'function') {
+			window.emu50gPlayBeep(1200, 90, 64);
+		}
+	});
+#endif
 	return 1;
 }
 

@@ -364,6 +364,211 @@
 
   <script>
     (function() {
+      var audioContext = null;
+      var audioUnlocked = false;
+      window.emu50gAudioStats = { beep: 0, pulse: 0 };
+
+      function getAudioContext() {
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return null;
+        if (!audioContext) audioContext = new AudioContext();
+        return audioContext;
+      }
+
+      function unlockAudio() {
+        var ctx = getAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        audioUnlocked = true;
+      }
+
+      window.emu50gPlayBeep = function(frequency, durationMs, volume) {
+        try {
+          window.emu50gAudioStats.beep += 1;
+          window.emu50gLastBeepAt = Date.now();
+          var ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume();
+
+          frequency = Math.max(20, Math.min(4400, frequency || 1000));
+          var duration = Math.max(1, Math.min(5000, durationMs || 80)) / 1000;
+          var level = Math.max(0.0001, 0.16 * Math.max(0, Math.min(1, (volume || 64) / 128)));
+          var now = ctx.currentTime;
+          var end = now + duration;
+          var attack = Math.min(0.004, duration * 0.2);
+          var release = Math.min(0.028, duration * 0.65);
+          var holdEnd = Math.max(now + attack, end - release);
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          var filter = ctx.createBiquadFilter();
+
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(frequency, now);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(3200, now);
+          filter.Q.setValueAtTime(0.45, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(level, now + attack);
+          gain.gain.setValueAtTime(level, holdEnd);
+          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(end + 0.01);
+          osc.onended = function() {
+            osc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          };
+        } catch (e) {
+          if (window.console && console.warn) console.warn('Beep failed:', e);
+        }
+      };
+
+      window.emu50gPlayBeeperPulse = function(frequency, volume) {
+        try {
+          window.emu50gAudioStats.pulse += 1;
+          var requestedAt = Date.now();
+
+          window.setTimeout(function() {
+            if (window.emu50gLastBeepAt && window.emu50gLastBeepAt >= requestedAt) return;
+
+            var ctx = getAudioContext();
+            if (!ctx) return;
+            if (ctx.state === 'suspended') ctx.resume();
+
+            var now = ctx.currentTime;
+            if (window.emu50gLastPulseTime && now - window.emu50gLastPulseTime < 0.012) return;
+            window.emu50gLastPulseTime = now;
+
+            var length = Math.max(1, Math.floor(ctx.sampleRate * 0.012));
+            var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            var data = buffer.getChannelData(0);
+            var source = ctx.createBufferSource();
+            var gain = ctx.createGain();
+            var filter = ctx.createBiquadFilter();
+
+            for (var i = 0; i < length; i++) {
+              var decay = 1 - (i / length);
+              data[i] = (Math.random() * 2 - 1) * decay * decay;
+            }
+
+            var level = Math.max(0.0001, 0.08 * Math.max(0, Math.min(1, (volume || 64) / 128)));
+            var end = now + 0.012;
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1350, now);
+            filter.Q.setValueAtTime(0.9, now);
+            source.buffer = buffer;
+            gain.gain.setValueAtTime(level, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, end);
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            source.start(now);
+            source.onended = function() {
+              source.disconnect();
+              filter.disconnect();
+              gain.disconnect();
+            };
+          }, 35);
+        } catch (e) {
+          if (window.console && console.warn) console.warn('Beeper pulse failed:', e);
+        }
+      };
+
+      document.addEventListener('pointerdown', unlockAudio, { once: true });
+      document.addEventListener('keydown', unlockAudio, { once: true });
+      document.addEventListener('touchstart', unlockAudio, { once: true });
+
+      function calculatorBeepEnabled() {
+        if (!window.Module || typeof Module._is_calculator_beep_enabled !== 'function') return true;
+        try {
+          return Module._is_calculator_beep_enabled() === 1;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      function calculatorKeyClickEnabled() {
+        if (!window.Module || typeof Module._is_calculator_key_click_enabled !== 'function') return false;
+        try {
+          return Module._is_calculator_key_click_enabled() === 1;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      window.emu50gCalculatorBeepEnabled = calculatorBeepEnabled;
+      window.emu50gCalculatorKeyClickEnabled = calculatorKeyClickEnabled;
+
+      function physicalKeyToVirtKey(event) {
+        var code = event.code || '';
+        if (/^Digit[0-9]$/.test(code)) return code.charCodeAt(5);
+        if (/^Key[A-Z]$/.test(code)) return code.charCodeAt(3);
+        if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) return 111 + parseInt(code.substring(1), 10);
+        if (/^Numpad[0-9]$/.test(code)) return 96 + parseInt(code.substring(6), 10);
+
+        switch (code) {
+          case 'Backspace': return 8;
+          case 'Tab': return 9;
+          case 'Enter':
+          case 'NumpadEnter': return 13;
+          case 'Escape': return 27;
+          case 'Space': return 32;
+          case 'PageUp': return 33;
+          case 'PageDown': return 34;
+          case 'End': return 35;
+          case 'Home': return 36;
+          case 'ArrowLeft': return 37;
+          case 'ArrowUp': return 38;
+          case 'ArrowRight': return 39;
+          case 'ArrowDown': return 40;
+          case 'Delete': return 46;
+          case 'ShiftLeft':
+          case 'ShiftRight': return 16;
+          case 'ControlLeft':
+          case 'ControlRight': return 17;
+          case 'NumpadMultiply': return 106;
+          case 'NumpadAdd': return 107;
+          case 'NumpadSubtract': return 109;
+          case 'NumpadDecimal':
+          case 'NumpadComma': return 110;
+          case 'NumpadDivide': return 111;
+          case 'Semicolon': return 186;
+          case 'Equal': return 187;
+          case 'Comma': return 188;
+          case 'Minus': return 189;
+          case 'Period': return 190;
+          case 'Slash': return 191;
+          case 'Backquote': return 192;
+          case 'BracketLeft': return 219;
+          case 'Backslash': return 220;
+          case 'BracketRight': return 221;
+          case 'Quote': return 222;
+          default: return 0;
+        }
+      }
+
+      function sendPhysicalKey(event, pressed) {
+        if (!window.Module) return;
+        var fn = pressed ? Module._web_key_down : Module._web_key_up;
+        if (typeof fn !== 'function') return;
+        var virtKey = physicalKeyToVirtKey(event);
+        if (!virtKey) return;
+        event.preventDefault();
+        fn(virtKey);
+      }
+
+      document.addEventListener('keydown', function(event) {
+        if (event.repeat) return;
+        sendPhysicalKey(event, true);
+      }, true);
+
+      document.addEventListener('keyup', function(event) {
+        sendPhysicalKey(event, false);
+      }, true);
+
       var persistSyncBusy = false;
       var persistSyncQueued = false;
       var persistStarted = false;
@@ -418,7 +623,15 @@
         });
       };
 
+      var assetVersion = '20260520-yield1';
+
       var Module = window.Module = {
+        locateFile: function(path, prefix) {
+          if (path === 'emu48.data' || path === 'emu48.wasm') {
+            return path + '?v=' + assetVersion;
+          }
+          return prefix + path;
+        },
         canvas: document.getElementById('canvas'),
         preRun: [function(module) {
           var fs = module.FS || Module.FS;
@@ -470,7 +683,7 @@
       downBtn.addEventListener('click', function() { scrollBy(1); });
     })();
   </script>
-  <script src="emu48.js"></script>
+  <script src="emu48.js?v=20260520-yield1"></script>
 </body>
 </html>
 

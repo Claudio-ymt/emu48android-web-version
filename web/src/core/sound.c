@@ -9,6 +9,10 @@
 #include "pch.h"
 #include "Emu48.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 // #define DEBUG_SOUND						// switch for sound debug purpose
 // #define SINE_APPROX						// sine signal approximation
 
@@ -437,6 +441,24 @@ VOID SoundOut(CHIPSET* w, WORD wOut)
 
 	DWORD dwCycles,dwDiffSatCycles,dwDiffCycles,dwCpuFreq,dwSamples;
 	BYTE  byWaveLevel;
+#ifdef __EMSCRIPTEN__
+	dwCycles = (DWORD) (w->cycles & 0xFFFFFFFF);
+	dwDiffSatCycles = dwCycles - dwLastCyc;
+	dwLastCyc = dwCycles;
+
+	dwCpuFreq = dwT2Cycles * 16384;
+	if (dwDiffSatCycles > 0)
+	{
+		DWORD dwFrequency = dwCpuFreq / (2 * dwDiffSatCycles);
+		if (dwFrequency < 80 || dwFrequency > 4400) dwFrequency = 880;
+		EM_ASM({
+			if (typeof window.emu50gPlayBeeperPulse === 'function') {
+				window.emu50gPlayBeeperPulse($0, $1);
+			}
+		}, dwFrequency, dwWaveVol);
+	}
+	return;
+#endif
 
 	// sound device not opened or waveform-audio output device not available
 	if (hWaveDevice == NULL)
@@ -523,6 +545,18 @@ VOID SoundBeep(DWORD dwFrequency, DWORD dwDuration)
 	QWORD lPeriods;
 	DWORD dwSamples;
 	BYTE  byLevel;
+
+#ifdef __EMSCRIPTEN__
+	if (dwFrequency > 0 && dwDuration > 0)
+	{
+		EM_ASM({
+			if (typeof window.emu50gPlayBeep === 'function') {
+				window.emu50gPlayBeep($0, $1, $2);
+			}
+		}, dwFrequency, dwDuration, dwWaveVol);
+	}
+	return;
+#endif
 
 	// waveform-audio output device opened and have frequency
 	if (hWaveDevice && dwFrequency > 0)

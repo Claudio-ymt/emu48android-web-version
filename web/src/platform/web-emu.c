@@ -432,6 +432,77 @@ void buttonUp(int x, int y)     { OnLButtonUp(MK_LBUTTON, x, y); }
 void keyDown(int virtKey)       { OnKeyDown(virtKey, 0); }
 void keyUp(int virtKey)         { OnKeyUp(virtKey, 0); }
 
+__attribute__((used, visibility("default")))
+EMSCRIPTEN_KEEPALIVE
+void web_key_down(int virtKey) {
+    if (virtKey > 0 && virtKey < 256) keyDown(virtKey);
+}
+
+__attribute__((used, visibility("default")))
+EMSCRIPTEN_KEEPALIVE
+void web_key_up(int virtKey) {
+    if (virtKey > 0 && virtKey < 256) keyUp(virtKey);
+}
+
+static int sdlKeyToWinVirtKey(SDL_Keycode key) {
+    if (key >= SDLK_a && key <= SDLK_z) return (int)('A' + (key - SDLK_a));
+    if (key >= SDLK_0 && key <= SDLK_9) return (int)key;
+    if (key >= SDLK_F1 && key <= SDLK_F24) return 112 + (int)(key - SDLK_F1);
+
+    switch (key) {
+        case SDLK_BACKSPACE: return 8;
+        case SDLK_TAB: return 9;
+        case SDLK_RETURN:
+        case SDLK_RETURN2:
+        case SDLK_KP_ENTER: return 13;
+        case SDLK_ESCAPE: return 27;
+        case SDLK_SPACE: return 32;
+        case SDLK_PAGEUP: return 33;
+        case SDLK_PAGEDOWN: return 34;
+        case SDLK_END: return 35;
+        case SDLK_HOME: return 36;
+        case SDLK_LEFT: return 37;
+        case SDLK_UP: return 38;
+        case SDLK_RIGHT: return 39;
+        case SDLK_DOWN: return 40;
+        case SDLK_DELETE: return 46;
+
+        case SDLK_LSHIFT:
+        case SDLK_RSHIFT: return 16;
+        case SDLK_LCTRL:
+        case SDLK_RCTRL: return 17;
+
+        case SDLK_KP_0: return 96;
+        case SDLK_KP_1: return 97;
+        case SDLK_KP_2: return 98;
+        case SDLK_KP_3: return 99;
+        case SDLK_KP_4: return 100;
+        case SDLK_KP_5: return 101;
+        case SDLK_KP_6: return 102;
+        case SDLK_KP_7: return 103;
+        case SDLK_KP_8: return 104;
+        case SDLK_KP_9: return 105;
+        case SDLK_KP_MULTIPLY: return 106;
+        case SDLK_KP_PLUS: return 107;
+        case SDLK_KP_MINUS: return 109;
+        case SDLK_KP_PERIOD: return 110;
+        case SDLK_KP_DIVIDE: return 111;
+
+        case SDLK_SEMICOLON: return 186;
+        case SDLK_EQUALS: return 187;
+        case SDLK_COMMA: return 188;
+        case SDLK_MINUS: return 189;
+        case SDLK_PERIOD: return 190;
+        case SDLK_SLASH: return 191;
+        case SDLK_BACKQUOTE: return 192;
+        case SDLK_LEFTBRACKET: return 219;
+        case SDLK_BACKSLASH: return 220;
+        case SDLK_RIGHTBRACKET: return 221;
+        case SDLK_QUOTE: return 222;
+        default: return 0;
+    }
+}
+
 // ---------------------------------------------------------------------
 // Main loop driven by Emscripten
 // ---------------------------------------------------------------------
@@ -479,8 +550,16 @@ void web_yield_to_browser(void) {
                 if (ev.button.button == SDL_BUTTON_LEFT)
                     buttonUp(ev.button.x, ev.button.y);
                 break;
-            case SDL_KEYDOWN: keyDown(ev.key.keysym.sym & 0xFF); break;
-            case SDL_KEYUP:   keyUp(ev.key.keysym.sym & 0xFF);   break;
+            case SDL_KEYDOWN: {
+                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
+                if (virtKey) keyDown(virtKey);
+                break;
+            }
+            case SDL_KEYUP: {
+                int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
+                if (virtKey) keyUp(virtKey);
+                break;
+            }
             default: break;
         }
     }
@@ -557,15 +636,25 @@ static int emulatorStart(const char *kmlPath) {
     nNextState = SM_INVALID;
     hThread    = NULL;
 
-    soundEnabled = soundAvailable = FALSE;
+    soundEnabled = soundAvailable = TRUE;
 
     const char *statePath = WEB_DEFAULT_STATE_PATH;
     BOOL loadedPersistentState = FALSE;
     FILE *stateFile = fopen(WEB_PERSISTENT_STATE_PATH, "rb");
     if (stateFile) {
+        long stateSize = 0;
+        if (fseek(stateFile, 0, SEEK_END) == 0) {
+            stateSize = ftell(stateFile);
+        }
         fclose(stateFile);
-        statePath = WEB_PERSISTENT_STATE_PATH;
-        loadedPersistentState = TRUE;
+        if (stateSize > 65536) {
+            statePath = WEB_PERSISTENT_STATE_PATH;
+            loadedPersistentState = TRUE;
+        } else {
+            LOGE("Ignoring invalid persistent state '%s' (%ld bytes)",
+                 WEB_PERSISTENT_STATE_PATH, stateSize);
+            remove(WEB_PERSISTENT_STATE_PATH);
+        }
     }
 
     LOGD("=== loading calculator state: %s ===", statePath);
@@ -735,6 +824,24 @@ int persist_state_now(void) {
     BOOL ok = SaveDocumentAs(_T(WEB_PERSISTENT_STATE_PATH));
     LOGD("=== persist_state_now() returned %d ===", (int)ok);
     return ok ? 1 : 0;
+}
+
+__attribute__((used, visibility("default")))
+EMSCRIPTEN_KEEPALIVE
+int is_calculator_beep_enabled(void) {
+    BYTE fbeep = 0;
+    if (!bDocumentAvail) return 1;
+    Nread(&fbeep, 0x80F0F, 1);
+    return (fbeep & 0x8) ? 0 : 1;
+}
+
+__attribute__((used, visibility("default")))
+EMSCRIPTEN_KEEPALIVE
+int is_calculator_key_click_enabled(void) {
+    BYTE fkeyclick = 0;
+    if (!bDocumentAvail) return 0;
+    Nread(&fkeyclick, 0x80F0E, 1);
+    return (fkeyclick & 0x1) ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------
