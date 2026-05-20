@@ -363,18 +363,97 @@
   </div>
 
   <script>
-    var Module = {
-      canvas: document.getElementById('canvas'),
-      onRuntimeInitialized: function() {
-        // Emulador pronto   esconde o loader
-        var loader = document.getElementById('loader');
-        if (loader) {
-          loader.classList.add('hidden');
-          // Remove do DOM depois da anima  o de fade
-          setTimeout(function() { loader.remove(); }, 500);
+    (function() {
+      var persistSyncBusy = false;
+      var persistSyncQueued = false;
+      var persistStarted = false;
+
+      function syncPersistentState(reason) {
+        if (!window.Module || typeof Module._persist_state_now !== 'function') return;
+        if (!Module.FS || typeof Module.FS.syncfs !== 'function') return;
+
+        var ok = 0;
+        try {
+          ok = Module._persist_state_now();
+        } catch (e) {
+          console.error('State save failed:', e);
+          return;
         }
+        if (ok !== 1) return;
+
+        if (persistSyncBusy) {
+          persistSyncQueued = true;
+          return;
+        }
+
+        persistSyncBusy = true;
+        Module.FS.syncfs(false, function(err) {
+          persistSyncBusy = false;
+          if (err) {
+            console.error('State sync failed:', err);
+          } else {
+            console.log('State synced:', reason);
+          }
+          if (persistSyncQueued) {
+            persistSyncQueued = false;
+            syncPersistentState('queued');
+          }
+        });
       }
-    };
+
+      window.emu50gStartPersistence = function() {
+        if (persistStarted) return;
+        persistStarted = true;
+
+        setTimeout(function() { syncPersistentState('startup'); }, 5000);
+        setInterval(function() { syncPersistentState('interval'); }, 15000);
+
+        document.addEventListener('visibilitychange', function() {
+          if (document.visibilityState === 'hidden') {
+            syncPersistentState('hidden');
+          }
+        });
+        window.addEventListener('pagehide', function() {
+          syncPersistentState('pagehide');
+        });
+      };
+
+      var Module = window.Module = {
+        canvas: document.getElementById('canvas'),
+        preRun: [function(module) {
+          var fs = module.FS || Module.FS;
+          var idbfs = module.IDBFS || Module.IDBFS;
+
+          if (!fs || !idbfs) {
+            console.error('IDBFS is not available; calculator state will not persist.');
+            return;
+          }
+
+          module.addRunDependency('idbfs');
+          try {
+            try { fs.mkdir('/persist'); } catch (e) {}
+            fs.mount(idbfs, {}, '/persist');
+            fs.syncfs(true, function(err) {
+              if (err) console.error('Initial state sync failed:', err);
+              module.removeRunDependency('idbfs');
+            });
+          } catch (e) {
+            console.error('IDBFS mount failed:', e);
+            module.removeRunDependency('idbfs');
+          }
+        }],
+        onRuntimeInitialized: function() {
+          // Emulador pronto   esconde o loader
+          var loader = document.getElementById('loader');
+          if (loader) {
+            loader.classList.add('hidden');
+            // Remove do DOM depois da anima  o de fade
+            setTimeout(function() { loader.remove(); }, 500);
+          }
+          window.emu50gStartPersistence();
+        }
+      };
+    })();
   </script>
   <script>
     // Bot es de scroll: rolam a p gina em ~70% da altura vis vel por clique

@@ -102,6 +102,10 @@ $EmFlags = @(
     "-s", "INITIAL_MEMORY=64MB",
     "-s", "EXIT_RUNTIME=0",
     "-s", "ASYNCIFY",
+    "-s", "FORCE_FILESYSTEM=1",
+    "-s", "EXPORTED_FUNCTIONS=['_main','_persist_state_now']",
+    "-s", "EXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','FS_readFile','IDBFS']",
+    "-lidbfs.js",
     "--preload-file", "$AssetDir@/assets"
 )
 

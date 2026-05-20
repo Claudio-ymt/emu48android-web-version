@@ -199,6 +199,27 @@ HANDLE CreateFile(LPCTSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 		}
 	}
 
+	// Web build: SaveDocumentAs() creates a new state file. Keep this
+	// path limited to real create/truncate operations so ROM/KML opens
+	// with mixed access flags can still use the read-prefix fallback below.
+	if (!forceNormalFile && !foundDocumentScheme && !urlContentSchemeFound &&
+	    dwCreationDisposition == CREATE_ALWAYS &&
+	    (dwDesiredAccess & GENERIC_WRITE)) {
+		int oflags = O_RDWR | O_CREAT | O_TRUNC;
+		int fd = open(lpFileName, oflags, 0644);
+		if (fd >= 0) {
+			LOGD("CreateFile() opened '%s' for WRITE (fd=%d)", lpFileName, fd);
+			HANDLE handle = malloc(sizeof(struct _HANDLE));
+			memset(handle, 0, sizeof(struct _HANDLE));
+			handle->handleType = HANDLE_TYPE_FILE;
+			handle->fileDescriptor = fd;
+			handle->fileAsset = NULL;
+			return handle;
+		}
+		LOGE("CreateFile() FAILED to open '%s' for WRITE (errno=%d)", lpFileName, errno);
+		return (HANDLE) INVALID_HANDLE_VALUE;
+	}
+
 	if (!forceNormalFile && !foundDocumentScheme && !urlContentSchemeFound) {
 		// Web build: assets are mounted at "/assets/" in the Emscripten
 		// virtual filesystem via --preload-file. We try several path

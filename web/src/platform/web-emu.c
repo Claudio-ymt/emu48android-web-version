@@ -221,6 +221,14 @@ BOOL CheckBreakpoint(DWORD dwAddr, DWORD dwRange, UINT nType) {
 }
 VOID NotifyDebugger(INT nType) { (void)nType; }
 VOID UpdateDbgCycleCounter(VOID) { }
+// SaveBreakpointList(): called by files.c::SaveDocument(). Debugger is
+// not linked in the web build, so this is a no-op. SaveDocument() does
+// not check the return value (void), so this is safe.
+VOID SaveBreakpointList(HANDLE hFile) { (void)hFile; }
+VOID LoadBreakpointList(HANDLE hFile) { (void)hFile; }
+VOID CreateBackupBreakpointList(VOID) { }
+VOID RestoreBackupBreakpointList(VOID) { }
+LRESULT OnToolDebug(VOID) { return 0; }
 
 // udp.c symbol (UDP excluded from web build)
 BOOL SendByteUdp(BYTE byte) { (void)byte; return FALSE; }
@@ -504,6 +512,9 @@ extern UINT nNextState;
 extern UINT nState;
 extern UINT nNextState;
 
+#define WEB_DEFAULT_STATE_PATH    "/assets/default.e49"
+#define WEB_PERSISTENT_STATE_PATH "/persist/state.e49"
+
 static int emulatorStart(const char *kmlPath) {
     chooseCurrentKmlMode = ChooseKmlMode_UNKNOWN;
     szChosenCurrentKml[0] = '\0';
@@ -547,6 +558,38 @@ static int emulatorStart(const char *kmlPath) {
     hThread    = NULL;
 
     soundEnabled = soundAvailable = FALSE;
+
+    const char *statePath = WEB_DEFAULT_STATE_PATH;
+    BOOL loadedPersistentState = FALSE;
+    FILE *stateFile = fopen(WEB_PERSISTENT_STATE_PATH, "rb");
+    if (stateFile) {
+        fclose(stateFile);
+        statePath = WEB_PERSISTENT_STATE_PATH;
+        loadedPersistentState = TRUE;
+    }
+
+    LOGD("=== loading calculator state: %s ===", statePath);
+    if (!OpenDocument(_T(statePath))) {
+        if (loadedPersistentState) {
+            LOGE("OpenDocument('%s') failed; falling back to %s",
+                 statePath, WEB_DEFAULT_STATE_PATH);
+            if (!OpenDocument(_T(WEB_DEFAULT_STATE_PATH))) {
+                LOGE("OpenDocument('%s') failed", WEB_DEFAULT_STATE_PATH);
+                return -1;
+            }
+        } else {
+            LOGE("OpenDocument('%s') failed", WEB_DEFAULT_STATE_PATH);
+            return -1;
+        }
+    }
+
+    nState     = SM_RUN;
+    nNextState = SM_RUN;
+
+    mainViewResizeCallback(nBackgroundW, nBackgroundH);
+    draw();
+    LOGD("=== default state loaded and first draw() called ===");
+    return 0;
 
     LOGD("=== loading KML: %s ===", kmlPath);
 
@@ -681,6 +724,19 @@ static int emulatorStart(const char *kmlPath) {
     return 0;
 }
 
+// Called by JS after user activity/at intervals. JS then calls FS.syncfs()
+// to flush /persist/state.e49 from MEMFS into IndexedDB.
+extern BOOL SaveDocumentAs(LPCTSTR szFilename);
+
+__attribute__((used, visibility("default")))
+EMSCRIPTEN_KEEPALIVE
+int persist_state_now(void) {
+    if (!bDocumentAvail) return 0;
+    BOOL ok = SaveDocumentAs(_T(WEB_PERSISTENT_STATE_PATH));
+    LOGD("=== persist_state_now() returned %d ===", (int)ok);
+    return ok ? 1 : 0;
+}
+
 // ---------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------
@@ -744,11 +800,3 @@ if (emulatorStart("/assets/real50g-l.kml") != 0) {
     // Unreachable
     return 0;
 }
-
-
-
-
-
-
-
-
