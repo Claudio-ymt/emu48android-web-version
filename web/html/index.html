@@ -375,11 +375,40 @@
         return audioContext;
       }
 
+      function primeAudioContext(ctx) {
+        try {
+          var buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+          var source = ctx.createBufferSource();
+          var gain = ctx.createGain();
+          source.buffer = buffer;
+          gain.gain.value = 0.0001;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.start(0);
+          source.stop(0);
+          source.onended = function() {
+            source.disconnect();
+            gain.disconnect();
+          };
+        } catch (e) {
+        }
+      }
+
       function unlockAudio() {
         var ctx = getAudioContext();
         if (!ctx) return;
-        if (ctx.state === 'suspended') ctx.resume();
+        primeAudioContext(ctx);
+        if (ctx.state === 'suspended') {
+          var resumed = ctx.resume();
+          if (resumed && typeof resumed.then === 'function') {
+            resumed.then(function() {
+              audioUnlocked = true;
+              window.emu50gAudioUnlocked = true;
+            }).catch(function() {});
+          }
+        }
         audioUnlocked = true;
+        window.emu50gAudioUnlocked = true;
       }
 
       window.emu50gPlayBeep = function(frequency, durationMs, volume) {
@@ -480,6 +509,8 @@
       document.addEventListener('pointerdown', unlockAudio, { once: true });
       document.addEventListener('keydown', unlockAudio, { once: true });
       document.addEventListener('touchstart', unlockAudio, { once: true });
+      document.addEventListener('touchend', unlockAudio, { once: true });
+      document.addEventListener('click', unlockAudio, { once: true });
 
       function calculatorBeepEnabled() {
         if (!window.Module || typeof Module._is_calculator_beep_enabled !== 'function') return true;
@@ -623,7 +654,7 @@
         });
       };
 
-      var assetVersion = '20260520-yield1';
+      var assetVersion = '20260520-mobileaudio1';
 
       var Module = window.Module = {
         locateFile: function(path, prefix) {
@@ -683,7 +714,7 @@
       downBtn.addEventListener('click', function() { scrollBy(1); });
     })();
   </script>
-  <script src="emu48.js?v=20260520-yield1"></script>
+  <script src="emu48.js?v=20260520-mobileaudio1"></script>
 </body>
 </html>
 
