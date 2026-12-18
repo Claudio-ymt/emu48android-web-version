@@ -55,7 +55,8 @@ body {
   text-shadow: 0 1px 1px #110e0d;
 }
 
-.calc-key {
+.calc-key,
+.hp-file-control {
   --face-top: #6b6667;
   --face: #4c484a;
   --edge: #171413;
@@ -74,7 +75,8 @@ body {
 .calc-key--number,
 .key-row:nth-last-child(-n+4) .calc-key--operator,
 .calc-key--on,
-.calc-key--enter {
+.calc-key--enter,
+.hp-file-control {
   --face-top: #514b4d;
   --face: #292628;
 }
@@ -86,7 +88,8 @@ body {
   --key-rim: #f7ce78;
 }
 
-.calc-key--shift-left {
+.calc-key--shift-left,
+.hp-file-control--primary {
   --face-top: #fbf9f7;
   --face: #ded9dc;
   --key-glint: #ffffffd4;
@@ -100,7 +103,8 @@ body {
   --key-rim: #ffae87;
 }
 
-.key-face {
+.key-face,
+.hp-file-control {
   border-radius: 12% 12% 18% 18% / 17% 17% 22% 22%;
   border-color: var(--key-rim);
   background:
@@ -116,11 +120,15 @@ body {
   text-shadow: 0 1px 1px #0b080999;
 }
 
+.hp-file-control { border-radius: 9px 9px 12px 12px; }
+.hp-file-control--primary { color: #393335; text-shadow: 0 1px #fff2dd68; }
+
 :is(.calc-key--soft, .calc-key--alpha, .calc-key--shift-left, .calc-key--shift-right) .key-face {
   text-shadow: 0 1px #fff2dd68;
 }
 
-.dpad .key-face {
+.dpad .key-face,
+.hp-import-help-toggle {
   --ink: #49454a;
   border-radius: 50%;
   border-color: #d1c6bb;
@@ -135,12 +143,15 @@ body {
     1px 3px 3px #110c0b;
 }
 
+.hp-import-help-toggle { color: var(--ink); text-shadow: 0 1px #fff2dd68; }
+
 .dpad .key-direction-arrow {
   filter: drop-shadow(0 1px #f9eee2);
 }
 
 .calc-key[data-contact] .key-face,
-.calc-key[data-native] .key-face {
+.calc-key[data-native] .key-face,
+button.hp-file-control:not(:disabled):active {
   box-shadow: inset 0 1px 3px #211b1988, 0 0 0 2px #201b19, 0 1px 0 2px #100e0e;
   filter: brightness(1.2);
 }

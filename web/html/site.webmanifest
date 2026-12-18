@@ -1,6 +1,6 @@
 {
-  "name": "HP 50g Online",
-  "short_name": "HP 50g",
+  "name": "emu50g",
+  "short_name": "emu50g",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png?v=hp-metal",

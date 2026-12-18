@@ -35,6 +35,108 @@ body {
   touch-action: pan-y pinch-zoom;
 }
 
+.hp-import {
+  display: grid;
+  gap: 12px;
+  width: min(280px, calc(100% - 32px));
+  margin: 14px auto 0;
+  color: #e9dfd8;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 720px) {
+  .calculator-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 540px) minmax(218px, 260px);
+    align-items: start;
+    gap: clamp(20px, 3vw, 32px);
+    width: min(832px, calc(100% - 48px));
+    margin-inline: auto;
+  }
+
+  .calculator-workspace > .calculator { width: 100%; }
+
+  .hp-import {
+    width: 100%;
+    margin: clamp(64px, 10vw, 96px) 0 0;
+  }
+}
+
+.hp-import-actions,
+.hp-import-saved-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.hp-import label {
+  display: block;
+  margin: 0 0 4px 2px;
+  color: #ded1c6;
+  font-weight: 600;
+}
+
+.hp-import-picker { position: relative; min-width: 0; }
+
+.hp-import-picker::after {
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 13px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
+.hp-file-control {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid;
+  color: #fdf9f5;
+  font: 700 1rem/1.15 "Barlow Semi Condensed", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 95ms ease-out, filter 95ms ease-out;
+}
+
+select.hp-file-control {
+  appearance: none;
+  color-scheme: dark;
+  width: 100%;
+  padding-inline-end: 30px;
+  text-overflow: ellipsis;
+}
+
+.hp-file-control:disabled { opacity: 0.6; cursor: default; }
+.hp-file-control:focus-visible { outline: 2px solid #d9ebff; outline-offset: 3px; }
+button.hp-file-control:not(:disabled):active { transform: translateY(2px); }
+
+@media (hover: hover) {
+  .hp-file-control:not(:disabled):hover { filter: brightness(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-file-control { transition: none; }
+}
+
+.hp-import-help-toggle { width: 44px; font-size: 1.2rem; }
+.hp-import p, .hp-import dl, .hp-import dd { margin: 0; }
+#importHpStatus { overflow-wrap: anywhere; }
+#importHpStatus:empty { display: none; }
+
+.hp-import-help {
+  padding: 10px 12px;
+  border: 1px solid #78665a;
+  border-radius: 10px;
+  background: #211d1b;
+}
+
+.hp-import-help dt { margin-top: 8px; color: #ffbd8f; font-weight: 600; }
+.hp-import-help p:last-child { margin-top: 8px; }
+
 .calculator-bezel {
   --screen-inset: clamp(12px, 6cqw, 30px);
   position: relative;

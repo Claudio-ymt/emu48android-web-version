@@ -960,7 +960,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Initial window — will be resized once the skin is loaded.
-    gWindow = SDL_CreateWindow("Emu48 Web",
+    gWindow = SDL_CreateWindow("emu50g",
                                SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
                                400, 700, SDL_WINDOW_SHOWN);
     gRenderer = SDL_CreateRenderer(gWindow, -1, SDL_RENDERER_ACCELERATED);

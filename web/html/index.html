@@ -16,8 +16,8 @@
 
   <!-- Primary Meta Tags -->
 
-  <title>HP 50g Online - Calculator Emulator</title>
-  <meta name="title" content="HP 50g Online - Calculator Emulator">
+  <title>emu50g</title>
+  <meta name="title" content="emu50g">
   <meta name="description" content="HP 50g Online. Web emulator of the HP 50g graphing calculator, no install required.">
   <meta name="keywords" content="hp 50g, hp50g, hp 50g online, hp50g online, hp 50g emulator, hp50g emulator, hp 50g web, hp 50g calculator, graphing calculator online, hp calculator emulator, hp 50g free, calculator online, scientific calculator online, hp 50g simulator, hp 50g browser, hp 50g javascript, hp 50g wasm, hp 50g webassembly, rpn calculator online, rpl calculator, emulador hp 50g, emulador hp50g, emular hp 50g, emulador da hp 50g, calculadora hp 50g, calculadora hp50g, calculadora hp 50g online, hp 50g online, hp50g online, calculadora cientifica online, calculadora grafica online, calculadora hp online, simulador hp 50g, hp 50g navegador, hp 50g no navegador, calculadora rpn online, hp 50g gratis">
   <meta name="author" content="Claudio_ymt">
@@ -28,16 +28,16 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=hp-metal">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=hp-metal">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hp-metal">
-  <link rel="manifest" href="/site.webmanifest?v=hp-metal">
+  <link rel="manifest" href="/site.webmanifest?v=emu50g">
   <meta name="theme-color" content="#1a2230">
 
   <!-- Open Graph / Facebook / WhatsApp -->
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://emu50g.com/">
-  <meta property="og:title" content="HP 50g Online - Calculator Emulator">
+  <meta property="og:title" content="emu50g - HP 50g Calculator Emulator">
   <meta property="og:description" content="HP 50g Online. Web emulator of the HP 50g graphing calculator, no install required.">
-  <meta property="og:site_name" content="HP 50g Online">
+  <meta property="og:site_name" content="emu50g">
   <meta property="og:image" content="https://emu50g.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
 
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://emu50g.com/">
-  <meta property="twitter:title" content="HP 50g Online - Calculator Emulator">
+  <meta property="twitter:title" content="emu50g - HP 50g Calculator Emulator">
   <meta property="twitter:description" content="HP 50g Online. Web emulator of the HP 50g graphing calculator, no install required.">
   <meta property="twitter:image" content="https://emu50g.com/og-image.png">
 
@@ -94,47 +94,6 @@
     font-size: 0.8em;
   }
   
-  .hp-import {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    text-align: center;
-    padding: 12px 16px;
-  }
-
-  .hp-import button,
-  .hp-import select {
-    min-height: 44px;
-    padding: 8px 16px;
-    background: #24262c;
-    border: 1px solid #565b67;
-    color: #eee;
-    border-radius: 8px;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .hp-import select {
-    max-width: min(56vw, 280px);
-  }
-
-  .hp-import button:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-
-  .hp-import p {
-    max-width: 42ch;
-    margin: 0;
-    color: #ccc;
-    font-size: 0.85rem;
-  }
-
-  .hp-import p:empty {
-    display: none;
-  }
-
   .info h1 {
     font-size: 1.1em;
     margin-top: 0;
@@ -257,8 +216,8 @@
   }
   
 </style>
-<link rel="stylesheet" href="calculator-skin.css?v=10">
-<link rel="stylesheet" href="calculator-skeuomorphic.css?v=3">
+<link rel="stylesheet" href="calculator-skin.css?v=11">
+<link rel="stylesheet" href="calculator-skeuomorphic.css?v=4">
 </head>
 <body>
   
@@ -268,32 +227,54 @@
     <div class="loader-subtext">May take a few seconds on first visit</div>
   </div>
   
-  <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
-    <div class="calculator-bezel">
-      <header class="calculator-brand">
-        <span class="calculator-wordmark">
-          <span class="calculator-model">HP 50g</span>
-          <span class="calculator-kind">Graphing Calculator</span>
-        </span>
-        <img class="calculator-badge" src="/favicon.svg?v=hp-metal" alt="">
-      </header>
-      <div class="calculator-display">
-        <canvas id="canvas" width="538" height="1137" role="img"
-          aria-label="Calculator display" data-dom-keyboard></canvas>
-        <div class="screen-keys" id="screenKeys"></div>
+  <div class="calculator-workspace">
+    <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
+      <div class="calculator-bezel">
+        <header class="calculator-brand">
+          <span class="calculator-wordmark">
+            <span class="calculator-model">HP 50g</span>
+            <span class="calculator-kind">Graphing Calculator</span>
+          </span>
+          <img class="calculator-badge" src="/favicon.svg?v=hp-metal" alt="">
+        </header>
+        <div class="calculator-display">
+          <canvas id="canvas" width="538" height="1137" role="img"
+            aria-label="Calculator display" data-dom-keyboard></canvas>
+          <div class="screen-keys" id="screenKeys"></div>
+        </div>
       </div>
-    </div>
-    <div class="calculator-keyboard" aria-label="Calculator keys" id="calculatorKeys"></div>
-  </main>
+      <div class="calculator-keyboard" aria-label="Calculator keys" id="calculatorKeys"></div>
+    </main>
 
-  <div class="hp-import">
-    <button id="importHpButton" type="button" disabled>Import HP file</button>
-    <input id="importHpFile" type="file" hidden>
-    <div id="savedHpFiles" hidden>
-      <select id="savedHpFile" aria-label="Saved HP files"></select>
-      <button id="loadHpFile" type="button">Load saved file</button>
-    </div>
-    <p id="importHpStatus" role="status"></p>
+    <section class="hp-import" aria-label="HP files">
+      <div class="hp-import-actions">
+        <button id="importHpButton" class="hp-file-control hp-file-control--primary" type="button" disabled>Import HP file</button>
+        <button id="importHpHelpButton" class="hp-file-control hp-import-help-toggle" type="button"
+          aria-label="Help with HP files" aria-expanded="false" aria-controls="importHpHelp">i</button>
+        <input id="importHpFile" type="file" aria-label="Choose an HP file" hidden>
+      </div>
+      <p id="importHpStatus" role="status"></p>
+      <button id="retryHpFile" class="hp-file-control" type="button" hidden>Retry import</button>
+      <div id="savedHpFiles" hidden>
+        <label for="savedHpFile">Saved files</label>
+        <div class="hp-import-saved-row">
+          <div class="hp-import-picker">
+            <select id="savedHpFile" class="hp-file-control"></select>
+          </div>
+          <button id="loadHpFile" class="hp-file-control" type="button">Load file</button>
+        </div>
+      </div>
+      <div id="importHpHelp" class="hp-import-help" hidden>
+        <p>In <strong>MODE</strong>, set <strong>Operating Mode</strong> to <strong>RPN</strong> and press <strong>OK</strong>. Unzip downloads, then import the HP binary file.</p>
+        <dl>
+          <dt>Program</dt><dd>Press <strong>EVAL</strong> to run it. Put any required arguments below it on the stack first.</dd>
+          <dt>Library</dt><dd>Use the port in its README. For Port 2 (Flash), press <strong>2</strong>, <strong>ENTER</strong>, <strong>STO</strong>. Then use <strong>OFF</strong> and <strong>ON</strong> if instructed.</dd>
+          <dt>Data</dt><dd>Use the list, matrix or other object on stack level 1, or save it under a name with <strong>STO</strong>.</dd>
+          <dt>Backup or folder</dt><dd>Follow the author’s restore or setup steps.</dd>
+        </dl>
+        <p><strong>Load file</strong> puts a saved copy back on the stack.</p>
+      </div>
+    </section>
   </div>
 
   <div class="ad-inline" id="adSlot">
@@ -301,13 +282,12 @@
   </div>
 
   <section class="info">
-    <h1>HP 50g Online</h1>
+    <h1>emu50g</h1>
     <p>Free web emulator of the <strong>HP 50g graphing calculator</strong>. Runs in any modern browser, no install required, works on desktop and mobile.</p>
     <h2>Features</h2>
     <p>Full RPL programming, symbolic math (CAS), graphing, matrices, equation solver, unit conversions - all functions of the original HP 50g.</p>
     <h2>How to use</h2>
     <p>Tap the keys as you would on the physical calculator. Swipe up or down to scroll through the keypad on a touch screen.</p>
-    <p>In RPN mode, import a compatible HP binary file (.hp, .lib or another extension). Extract ZIP downloads first. The imported object appears on stack level 1. Press <strong>EVAL</strong> to run a program, or follow the author's installation instructions for a library. Use <strong>Load saved file</strong> to load the same file again on this browser.</p>
     <h2>About</h2>
     <p>Made by Claudio_ymt - <a href="mailto:claudiojrrs@hotmail.com">claudiojrrs@hotmail.com</a></p>
     <p>Based on the open source project <a href="https://github.com/Claudio-ymt/emu48android" target="_blank" rel="noopener">emu48android</a>, distributed under the GPL-2.0 license.</p>
@@ -694,9 +674,23 @@
       var importButton = document.getElementById('importHpButton');
       var importFile = document.getElementById('importHpFile');
       var importStatus = document.getElementById('importHpStatus');
+      var helpButton = document.getElementById('importHpHelpButton');
+      var importHelp = document.getElementById('importHpHelp');
+      var retryHpFile = document.getElementById('retryHpFile');
+      var pendingHpImport;
 
       importButton.addEventListener('click', function() {
         importFile.click();
+      });
+
+      helpButton.addEventListener('click', function() {
+        importHelp.hidden = !importHelp.hidden;
+        helpButton.setAttribute('aria-expanded', String(!importHelp.hidden));
+        if (!importHelp.hidden) importHelp.scrollIntoView({ block: 'nearest' });
+      });
+
+      retryHpFile.addEventListener('click', function() {
+        if (pendingHpImport) importHpObject(pendingHpImport.file, pendingHpImport.remember);
       });
 
       var savedHpFiles = document.getElementById('savedHpFiles');
@@ -704,8 +698,7 @@
       var loadHpFile = document.getElementById('loadHpFile');
       var savedHpDirectory = '/persist/hp-files';
 
-      function renderSavedHpFiles() {
-        var selected = savedHpFile.value;
+      function renderSavedHpFiles(selected = savedHpFile.value) {
         savedHpFile.replaceChildren();
         if (Module.FS.analyzePath(savedHpDirectory).exists) {
           Module.FS.readdir(savedHpDirectory).filter(function(name) {
@@ -726,14 +719,15 @@
         var label = name;
         var copy = 1;
         while (true) {
-          var path = savedHpDirectory + '/file-' + encodeURIComponent(label);
+          var entry = 'file-' + encodeURIComponent(label);
+          var path = savedHpDirectory + '/' + entry;
           if (!fs.analyzePath(path).exists) {
             fs.writeFile(path, bytes);
-            return;
+            return entry;
           }
           var previous = fs.readFile(path);
           if (previous.length === bytes.length && previous.every(function(value, i) { return value === bytes[i]; })) {
-            return;
+            return entry;
           }
           label = name + ' (' + ++copy + ')';
         }
@@ -757,19 +751,56 @@
         }
       });
 
+      function hpObjectNextStep(header) {
+        // HP binary files store the five-nibble RPL type just after the eight-byte header.
+        var type = header[8] | (header[9] << 8) | ((header[10] & 15) << 16);
+        switch (type) {
+          case 0x02d9d: // Program
+          case 0x02dcc: // Code
+            return ' Press EVAL to run it.';
+          case 0x02b40: // Library
+            return ' Follow its README to install it. See ⓘ for the usual steps.';
+          case 0x02b62: // Backup
+          case 0x02a96: // Directory
+            return ' Follow the author’s restore or setup steps.';
+          default:
+            return ' Use it on the stack or save it with STO.';
+        }
+      }
+
+      function setHpImportBusy(busy) {
+        importButton.disabled = busy;
+        loadHpFile.disabled = busy;
+        savedHpFile.disabled = busy;
+        retryHpFile.disabled = busy;
+      }
+
       async function importHpObject(file, remember) {
         if (importButton.disabled) return;
-        if (file.size < 11 || file.size > 512 * 1024) {
-          importStatus.textContent = 'Choose an HP binary file up to 512 KB.';
-          return;
-        }
+        pendingHpImport = null;
+        retryHpFile.hidden = true;
 
         var path = '/hp-import';
         var staged = false;
-        importButton.disabled = true;
-        loadHpFile.disabled = true;
+        setHpImportBusy(true);
         importStatus.textContent = 'Importing...';
         try {
+          var header = new Uint8Array(await file.slice(0, 11).arrayBuffer());
+          var zipRecord = header[2] | (header[3] << 8);
+          if (header[0] === 0x50 && header[1] === 0x4b && [0x0403, 0x0605, 0x0807].includes(zipRecord)) {
+            importStatus.textContent = 'Unzip this archive and import the HP binary file inside.';
+            return;
+          }
+          var signature = String.fromCharCode(...header.subarray(0, 7));
+          if (header.length < 11 || (signature !== 'HPHP48-' && signature !== 'HPHP49-')) {
+            importStatus.textContent = 'Choose a compatible HP 48/49/50g binary file.';
+            return;
+          }
+          if (file.size > 512 * 1024) {
+            importStatus.textContent = 'The file is larger than 512 KB.';
+            return;
+          }
+
           var bytes = new Uint8Array(await file.arrayBuffer());
           Module.FS.writeFile(path, bytes);
           staged = true;
@@ -787,18 +818,18 @@
             Module._web_key_down(onKey);
             await new Promise(function(resolve) { setTimeout(resolve, 200); });
             Module._web_key_up(onKey);
-            var copied = !remember;
+            var savedEntry;
             if (remember && persistenceReady) {
               try {
-                rememberHpFile(file.name, bytes);
-                copied = true;
+                savedEntry = rememberHpFile(file.name, bytes);
               } catch (err) {
                 console.error('HP file could not be saved:', err);
               }
             }
+            var copied = !remember || Boolean(savedEntry);
             var saved = await syncPersistentState('HP file import');
-            if (saved && copied) renderSavedHpFiles();
-            importStatus.textContent = file.name + ' is on stack level 1. Press EVAL to run a program.' +
+            if (saved && copied) renderSavedHpFiles(savedEntry);
+            importStatus.textContent = file.name + ' is on stack level 1.' + hpObjectNextStep(header) +
               (saved && copied ? ' File and calculator memory saved in this browser.' :
                 ' The browser could not save ' + (saved ? 'a copy of the file.' : 'the calculator memory.'));
             document.querySelector('.calculator').focus({ preventScroll: true });
@@ -807,7 +838,9 @@
           } else if (result === 3) {
             importStatus.textContent = 'Wait for the calculator to finish, then try again.';
           } else if (result === 5) {
-            importStatus.textContent = 'On the calculator, choose MODE, set Operating Mode to RPN, and press OK, then import again.';
+            pendingHpImport = { file: file, remember: remember };
+            retryHpFile.hidden = false;
+            importStatus.textContent = 'On the calculator: MODE → Operating Mode → RPN → OK. Then press Retry import.';
           } else if (result === 1) {
             importStatus.textContent = 'This file is not a supported HP binary object. Extract ZIP downloads first.';
           } else {
@@ -818,8 +851,7 @@
           importStatus.textContent = 'The HP file could not be read.';
         } finally {
           if (staged) Module.FS.unlink(path);
-          importButton.disabled = false;
-          loadHpFile.disabled = false;
+          setHpImportBusy(false);
         }
       }
 
@@ -840,7 +872,7 @@
         });
       };
 
-      var assetVersion = 'hp-power-v1';
+      var assetVersion = 'emu50g-v1';
 
       var Module = window.Module = {
         locateFile: function(path, prefix) {
@@ -889,7 +921,7 @@
     })();
   </script>
   <script src="calculator-skin.js?v=7"></script>
-  <script src="emu48.js?v=hp-power-v1"></script>
+  <script src="emu48.js?v=emu50g-v1"></script>
 </body>
 </html>
 
