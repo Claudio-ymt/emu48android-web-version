@@ -1,0 +1,156 @@
+/* Materials and raised profiles only. The shared skin owns the LCD and key layout. */
+html[data-skin="skeuomorphic"] body {
+  background: radial-gradient(ellipse 720px 920px at 50% 0%, #504941, #252322 89%);
+}
+
+[data-skin="skeuomorphic"] .calculator {
+  position: relative;
+  border-color: #8a8177;
+  border-radius: 12% 12% 18% 18% / 4% 4% 6.5% 6.5%;
+  background-color: #332e2d;
+  background-image:
+    radial-gradient(ellipse at 44% 1%, #ad9e8c65, transparent 36%),
+    radial-gradient(ellipse at 49% 103%, #a2988980, transparent 35%),
+    radial-gradient(circle, #fbefdb0d 0 0.45px, transparent 0.65px),
+    radial-gradient(circle, #0806052b 0 0.48px, transparent 0.62px),
+    linear-gradient(90deg, #322a26, #74685d 1.6%, #47403a 4%, #373332 12%, #393534 87%, #4a423c 96%, #241f1e);
+  background-size: auto, auto, 4px 5px, 7px 7px, auto;
+  background-position: center, center, 0 0, 2px 1px, center;
+  box-shadow:
+    inset 0 1px 1px #fff4dc80,
+    inset 2px 0 3px #d4b9a153,
+    inset -3px -3px 5px #17110fe0,
+    0 14px 32px #0c0807a6,
+    0 2px 5px #17110f99;
+}
+
+[data-skin="skeuomorphic"] .calculator::before {
+  position: absolute;
+  inset: clamp(3px, 1.25cqw, 7px);
+  border: 1px solid #dcc1a331;
+  border-radius: inherit;
+  box-shadow: inset 1px 1px 2px #2018169c, 0 1px 0 #e7d3b222;
+  pointer-events: none;
+  content: "";
+}
+
+[data-skin="skeuomorphic"] .calculator-bezel {
+  border-color: #100e0d;
+  border-radius: 5% 5% 8% 8% / 5% 5% 13% 13%;
+  background:
+    linear-gradient(171deg, #292725 5%, #211f1e 24%, #1c1919 66%, #302929 100%);
+  box-shadow:
+    0 0 0 1px #60605a69,
+    inset 1px 1px 2px #a3968773,
+    inset 0 4px 7px #100d0cbd,
+    0 3px 0 #91806f42;
+}
+
+[data-skin="skeuomorphic"] .calculator-display {
+  outline: 1px solid #191711;
+  box-shadow: 0 1px #dfcfa45e, 0 -1px #050504ad;
+}
+
+[data-skin="skeuomorphic"] .calculator-brand {
+  text-shadow: 0 1px 1px #110e0d;
+}
+
+[data-skin="skeuomorphic"] .calculator-badge {
+  border-color: #c9c4bb;
+  border-radius: clamp(3px, 1.25cqw, 7px);
+  background:
+    linear-gradient(115deg, transparent 32%, #ffffff9d 57%, transparent 67%),
+    linear-gradient(166deg, #f3eee4, #9a958f 47%, #c1b9b1 69%, #e0dbd2 88%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px #716861, 0 1px 0 1px #12100f, 1px 3px 2px #14110e;
+  text-shadow: 0 1px #fff9ea;
+}
+
+[data-skin="skeuomorphic"] .calc-key {
+  --face-top: #6b6667;
+  --face: #4c484a;
+  --edge: #171413;
+  --key-glint: #fff0de35;
+  --key-rim: #cbb5a977;
+  --key-shadow: #14101291;
+}
+
+[data-skin="skeuomorphic"] .calc-key--soft {
+  --face-top: #b4afb3;
+  --face: #88818a;
+  --ink: #292328;
+  --key-glint: #fff7ee7a;
+}
+
+[data-skin="skeuomorphic"] .calc-key--number,
+[data-skin="skeuomorphic"] .key-row:nth-last-child(-n+4) .calc-key--operator,
+[data-skin="skeuomorphic"] .calc-key--on,
+[data-skin="skeuomorphic"] .calc-key--enter {
+  --face-top: #514b4d;
+  --face: #292628;
+}
+
+[data-skin="skeuomorphic"] .calc-key--alpha {
+  --face-top: #ffe291;
+  --face: #e4ad42;
+  --key-glint: #fff2bd92;
+  --key-rim: #f7ce78;
+}
+
+[data-skin="skeuomorphic"] .calc-key--shift-left {
+  --face-top: #fbf9f7;
+  --face: #ded9dc;
+  --key-glint: #ffffffd4;
+  --key-rim: #e6dfe5;
+}
+
+[data-skin="skeuomorphic"] .calc-key--shift-right {
+  --face-top: #ff9d78;
+  --face: #e36a48;
+  --key-glint: #ffded48a;
+  --key-rim: #ffae87;
+}
+
+[data-skin="skeuomorphic"] .key-face {
+  border-radius: 12% 12% 18% 18% / 17% 17% 22% 22%;
+  border-color: var(--key-rim);
+  background:
+    radial-gradient(ellipse 120% 115% at 39% -28%, var(--key-glint), transparent 73%),
+    linear-gradient(174deg, var(--face-top), var(--face) 79%);
+  box-shadow:
+    inset 0 1px 1px #fff5eb68,
+    inset 1px 0 1px #ead9cd37,
+    inset -2px -3px 2px var(--key-shadow),
+    0 0 0 2px #201b19,
+    0 2px 0 2px #100e0e,
+    0 4px 3px #130d0b85;
+  text-shadow: 0 1px 1px #0b080999;
+}
+
+[data-skin="skeuomorphic"] :is(.calc-key--soft, .calc-key--alpha, .calc-key--shift-left, .calc-key--shift-right) .key-face {
+  text-shadow: 0 1px #fff2dd68;
+}
+
+[data-skin="skeuomorphic"] .dpad .key-face {
+  --ink: #49454a;
+  border-radius: 50%;
+  border-color: #d1c6bb;
+  background:
+    radial-gradient(ellipse at 34% 20%, #fffdfa, #f4ede1a8 23%, transparent 53%),
+    conic-gradient(from 18deg, #bcb5ab 0%, #d8d4ce 19%, #9f958c 42%, #ebe4d9 71%, #bcb5ab 100%);
+  box-shadow:
+    inset -1px -2px 2px #695b5096,
+    inset 0 1px 1px #ffffffdc,
+    0 0 0 2px #211c1b,
+    0 1px 0 3px #191515,
+    1px 3px 3px #110c0b;
+}
+
+[data-skin="skeuomorphic"] .dpad .key-direction-arrow {
+  filter: drop-shadow(0 1px #f9eee2);
+}
+
+[data-skin="skeuomorphic"] .calc-key[data-contact] .key-face,
+[data-skin="skeuomorphic"] .calc-key[data-native] .key-face {
+  box-shadow: inset 0 1px 3px #211b1988, 0 0 0 2px #201b19, 0 1px 0 2px #100e0e;
+  filter: brightness(1.2);
+}

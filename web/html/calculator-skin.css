@@ -366,3 +366,41 @@ body {
 .calc-key--shift-right .key-shift-arrow {
   transform: scaleX(-1);
 }
+
+.skin-picker {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0 auto clamp(6px, 1.6vw, 12px);
+  padding: 3px;
+  border: 1px solid #8d80784d;
+  border-radius: 30px;
+  background: #1d1919b3;
+}
+
+.skin-picker a {
+  display: grid;
+  place-content: center;
+  min-height: 36px;
+  padding: 4px 13px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  color: #e0d9d3;
+  font-size: 0.81rem;
+  font-weight: 650;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.skin-picker a[aria-current="true"] {
+  border-color: #f2dcca40;
+  background: #564b45;
+  color: #fffcf8;
+}
+
+.skin-picker a:focus-visible {
+  outline: 2px solid #eaa875;
+  outline-offset: 1px;
+}

@@ -257,7 +257,8 @@
   }
   
 </style>
-<link rel="stylesheet" href="calculator-skin.css?v=4">
+<link rel="stylesheet" href="calculator-skin.css?v=5">
+<link rel="stylesheet" href="calculator-skeuomorphic.css?v=1">
 </head>
 <body>
   
@@ -267,6 +268,11 @@
     <div class="loader-subtext">May take a few seconds on first visit</div>
   </div>
   
+  <nav class="skin-picker" aria-label="Calculator appearance">
+    <a href="?skin=classic" data-skin-choice="classic" aria-current="true">Classic</a>
+    <a href="?skin=skeuomorphic" data-skin-choice="skeuomorphic">Skeuomorphic</a>
+  </nav>
+
   <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
     <div class="calculator-bezel">
       <header class="calculator-brand">
@@ -887,7 +893,7 @@
       };
     })();
   </script>
-  <script src="calculator-skin.js?v=4"></script>
+  <script src="calculator-skin.js?v=5"></script>
   <script src="emu48.js?v=hp-skin-v1"></script>
 </body>
 </html>
