@@ -94,6 +94,28 @@ static DWORD dwTickRef;						// sample timer ticks
 
 #include "Ops.h"
 
+#ifdef __EMSCRIPTEN__
+static __inline LPBYTE WebKeepOnOpcode(LPBYTE opcode)
+{
+	// The bundled HP 50g ROM clears an auto-off flag only when its idle deadline expires.
+	// Execute a four-nibble NOP for that store, so the ROM can still retire the deadline.
+	// Leave the ROM bytes (including its Flash state fingerprint) and manual OFF intact.
+	static const DWORD autoOffCheck = 0x412AB;
+	static const BYTE expected[] = {
+		0x9, 0xF, 0x5, 0x9, 0x1, 0xA, 0xF, 0x2, 0x1, 0xE, 0x6, 0x7, 0x0, 0x0,
+		0x1, 0x5, 0xD, 0x0, 0x1, 0xE, 0x9, 0x6, 0x0, 0x0, 0x1, 0x5, 0xD, 0xC
+	};
+	static BYTE nop4[] = {0x6, 0x3, 0x0, 0x0};
+
+	if ((Chipset.pc & 0x3FFFF) == 0x12B9 && cCurrentRomType == 'Q' && pbyRom
+		&& dwRomSize >= autoOffCheck + sizeof(expected)
+		&& opcode == pbyRom + autoOffCheck + 14
+		&& memcmp(pbyRom + autoOffCheck, expected, sizeof(expected)) == 0)
+		return nop4;
+	return opcode;
+}
+#endif
+
 // save last instruction in circular instruction buffer
 static __inline VOID SaveInstrAddr(DWORD dwAddr)
 {
@@ -641,7 +663,11 @@ UpdateContrast(Chipset.contrast);
                                         continue;
                                 }
                         }
-                        EvalOpcode(FASTPTR(Chipset.pc)); // execute opcode
+                        LPBYTE opcode = FASTPTR(Chipset.pc);
+#ifdef __EMSCRIPTEN__
+                        opcode = WebKeepOnOpcode(opcode);
+#endif
+                        EvalOpcode(opcode);
                         // check for display update in BW mode
                         if (!bGrayscale) CheckDisp(!Chipset.Shutdn);
                         AdjustSpeed();                                  // adjust emulation speed

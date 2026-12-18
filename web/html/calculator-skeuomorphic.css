@@ -55,16 +55,6 @@ body {
   text-shadow: 0 1px 1px #110e0d;
 }
 
-.calculator-badge {
-  border-color: #c9c4bb;
-  border-radius: clamp(3px, 1.25cqw, 7px);
-  background:
-    linear-gradient(115deg, transparent 32%, #ffffff9d 57%, transparent 67%),
-    linear-gradient(166deg, #f3eee4, #9a958f 47%, #c1b9b1 69%, #e0dbd2 88%);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px #716861, 0 1px 0 1px #12100f, 1px 3px 2px #14110e;
-  text-shadow: 0 1px #fff9ea;
-}
-
 .calc-key {
   --face-top: #6b6667;
   --face: #4c484a;
