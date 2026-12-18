@@ -598,6 +598,7 @@ extern UINT nNextState;
 
 #define WEB_DEFAULT_STATE_PATH    "/assets/default.e49"
 #define WEB_PERSISTENT_STATE_PATH "/persist/state.e49"
+#define WEB_TEMP_STATE_PATH       "/persist/.state.e49.tmp"
 
 static int emulatorStart(const char *kmlPath) {
     chooseCurrentKmlMode = ChooseKmlMode_UNKNOWN;
@@ -906,9 +907,12 @@ __attribute__((used, visibility("default")))
 EMSCRIPTEN_KEEPALIVE
 int persist_state_now(void) {
     if (!bDocumentAvail) return 0;
-    BOOL ok = SaveDocumentAs(_T(WEB_PERSISTENT_STATE_PATH));
-    LOGD("=== persist_state_now() returned %d ===", (int)ok);
-    return ok ? 1 : 0;
+    if (SaveDocumentAs(_T(WEB_TEMP_STATE_PATH)) &&
+        rename(WEB_TEMP_STATE_PATH, WEB_PERSISTENT_STATE_PATH) == 0) {
+        return 1;
+    }
+    remove(WEB_TEMP_STATE_PATH);
+    return 0;
 }
 
 __attribute__((used, visibility("default")))

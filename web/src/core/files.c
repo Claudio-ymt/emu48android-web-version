@@ -850,6 +850,90 @@ static BOOL IsDataPacked(VOID *pMem, DWORD dwSize)
 	return FALSE;
 }
 
+static BOOL WriteStateBytes(HANDLE file, const void *data, DWORD size)
+{
+	DWORD written;
+	return WriteFile(file,data,size,&written,NULL) && written == size;
+}
+
+#ifdef __EMSCRIPTEN__
+// Append the changed Flash pages to the web state file. The footer lets the
+// reader find the pages independently of the optional breakpoint list.
+#define WEB_FLASH_MAGIC 0x31485346u  // FSH1
+
+static BOOL SaveFlashPages(HANDLE file)
+{
+	DWORD count = 0;
+	for (DWORD page = 0; page < dwRomDirtyPageSize; ++page)
+	{
+		if (!pbyRomDirtyPage[page]) continue;
+		if (!WriteStateBytes(file,&page,sizeof(page)) ||
+		    !WriteStateBytes(file,pbyRom + page * ROMPAGESIZE,ROMPAGESIZE))
+			return FALSE;
+		++count;
+	}
+
+	if (count == 0) return TRUE;
+	DWORD footer[] = { WEB_FLASH_MAGIC, dwRomSize, wRomCrc, count };
+	return WriteStateBytes(file,footer,sizeof(footer));
+}
+
+static BOOL LoadFlashPages(HANDLE file)
+{
+	DWORD footer[4], bytesRead;
+	DWORD start = SetFilePointer(file,0,NULL,FILE_CURRENT);
+	DWORD end = GetFileSize(file,NULL);
+	if (!pbyRomDirtyPage || start > end || end - start < sizeof(footer))
+		return FALSE;
+
+	BOOL restored = FALSE;
+	BYTE *pages = NULL;
+	const DWORD recordSize = sizeof(DWORD) + ROMPAGESIZE;
+	if (SetFilePointer(file,-(LONG)sizeof(footer),NULL,FILE_END) == INVALID_SET_FILE_POINTER ||
+	    !ReadFile(file,footer,sizeof(footer),&bytesRead,NULL) || bytesRead != sizeof(footer) ||
+	    footer[0] != WEB_FLASH_MAGIC || footer[1] != dwRomSize || footer[2] != wRomCrc ||
+	    footer[3] == 0 || footer[3] > dwRomDirtyPageSize ||
+	    footer[3] > (end - start - sizeof(footer)) / recordSize)
+		goto done;
+
+	DWORD count = footer[3];
+	DWORD size = count * recordSize;
+	pages = malloc(size);
+	if (!pages ||
+	    SetFilePointer(file,end - sizeof(footer) - size,NULL,FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
+	    !ReadFile(file,pages,size,&bytesRead,NULL) || bytesRead != size)
+		goto done;
+
+	// Validate the complete set before changing the running ROM.
+	DWORD last = 0;
+	for (DWORD i = 0; i < count; ++i)
+	{
+		BYTE *record = pages + i * recordSize;
+		DWORD page;
+		memcpy(&page,record,sizeof(page));
+		if (page >= dwRomDirtyPageSize || (i != 0 && page <= last) ||
+		    IsDataPacked(record + sizeof(page),ROMPAGESIZE))
+			goto done;
+		last = page;
+	}
+
+	for (DWORD i = 0; i < count; ++i)
+	{
+		BYTE *record = pages + i * recordSize;
+		DWORD page;
+		memcpy(&page,record,sizeof(page));
+		memcpy(pbyRom + page * ROMPAGESIZE,record + sizeof(page),ROMPAGESIZE);
+		pbyRomDirtyPage[page] = TRUE;
+	}
+	restored = TRUE;
+
+done:
+	free(pages);
+	SetFilePointer(file,start,NULL,FILE_BEGIN);
+	return restored;
+}
+#endif
+
 VOID ResetDocument(VOID)
 {
 	DisableDebugger();
@@ -1178,9 +1262,14 @@ BOOL OpenDocument(LPCTSTR szFilename)
 		}
 	}
 
+	WORD currentRomCrc = wRomCrc;
+#ifdef __EMSCRIPTEN__
+	if (LoadFlashPages(hFile)) CrcRom(&currentRomCrc);
+#endif
+
 	RomSwitch(Chipset.Bank_FF);				// reload ROM view of HP49G and map memory
 
-	if (Chipset.wRomCrc != wRomCrc)			// ROM changed
+	if (Chipset.wRomCrc != currentRomCrc)			// ROM changed
 	{
 		CpuReset();
 		Chipset.Shutdn = FALSE;				// automatic restart
@@ -1222,7 +1311,6 @@ restore:
 
 BOOL SaveDocument(VOID)
 {
-	DWORD           lBytesWritten;
 	DWORD           lSizeofChipset;
 	UINT            nLength;
 	WINDOWPLACEMENT wndpl;
@@ -1238,7 +1326,7 @@ BOOL SaveDocument(VOID)
 	SetFilePointer(hCurrentFile,0,NULL,FILE_BEGIN);
 
 	// write default "Emu48 Document\xFE" signature
-	if (!WriteFile(hCurrentFile, bySignature[0], 16, &lBytesWritten, NULL))
+	if (!WriteStateBytes(hCurrentFile,bySignature[0],16))
 	{
 		AbortMessage(_T("Could not write into document file!"));
 		return FALSE;
@@ -1248,33 +1336,31 @@ BOOL SaveDocument(VOID)
 	CrcPort2(&Chipset.wPort2Crc);			// save fingerprint of port2
 
 	nLength = lstrlen(szCurrentKml);
-	WriteFile(hCurrentFile, &nLength, sizeof(nLength), &lBytesWritten, NULL);
+	if (!WriteStateBytes(hCurrentFile,&nLength,sizeof(nLength))) return FALSE;
 	#if defined _UNICODE
 	{
-		LPSTR szTmp = (LPSTR) malloc(nLength);
-		if (szTmp != NULL)
-		{
-			WideCharToMultiByte(CP_ACP, WC_COMPOSITECHECK,
-								szCurrentKml, nLength,
-								szTmp, nLength, NULL, NULL);
-			WriteFile(hCurrentFile, szTmp, nLength, &lBytesWritten, NULL);
-			free(szTmp);
-		}
+		LPSTR szTmp = malloc(nLength);
+		if (!szTmp) return FALSE;
+		WideCharToMultiByte(CP_ACP, WC_COMPOSITECHECK,szCurrentKml,nLength,szTmp,nLength,NULL,NULL);
+		BOOL written = WriteStateBytes(hCurrentFile,szTmp,nLength);
+		free(szTmp);
+		if (!written) return FALSE;
 	}
 	#else
-	{
-		WriteFile(hCurrentFile, szCurrentKml, nLength, &lBytesWritten, NULL);
-	}
+	if (!WriteStateBytes(hCurrentFile,szCurrentKml,nLength)) return FALSE;
 	#endif
 	lSizeofChipset = sizeof(CHIPSET);
-	WriteFile(hCurrentFile, &lSizeofChipset, sizeof(lSizeofChipset), &lBytesWritten, NULL);
-	WriteFile(hCurrentFile, &Chipset, lSizeofChipset, &lBytesWritten, NULL);
-	if (Chipset.Port0Size) WriteFile(hCurrentFile, Port0, Chipset.Port0Size*2048, &lBytesWritten, NULL);
-	if (Chipset.Port1Size) WriteFile(hCurrentFile, Port1, Chipset.Port1Size*2048, &lBytesWritten, NULL);
-	if (Chipset.Port2Size) WriteFile(hCurrentFile, Port2, Chipset.Port2Size*2048, &lBytesWritten, NULL);
+	if (!WriteStateBytes(hCurrentFile,&lSizeofChipset,sizeof(lSizeofChipset)) ||
+	    !WriteStateBytes(hCurrentFile,&Chipset,lSizeofChipset) ||
+	    (Chipset.Port0Size && !WriteStateBytes(hCurrentFile,Port0,Chipset.Port0Size * 2048)) ||
+	    (Chipset.Port1Size && !WriteStateBytes(hCurrentFile,Port1,Chipset.Port1Size * 2048)) ||
+	    (Chipset.Port2Size && !WriteStateBytes(hCurrentFile,Port2,Chipset.Port2Size * 2048)))
+		return FALSE;
 	SaveBreakpointList(hCurrentFile);		// save debugger breakpoint list
-	SetEndOfFile(hCurrentFile);				// cut the rest
-	return TRUE;
+#ifdef __EMSCRIPTEN__
+	if (!SaveFlashPages(hCurrentFile)) return FALSE;
+#endif
+	return SetEndOfFile(hCurrentFile);		// cut the rest
 }
 
 BOOL SaveDocumentAs(LPCTSTR szFilename)
