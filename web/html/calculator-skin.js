@@ -22,10 +22,10 @@
     [76, 'NXT', 'PREV', 'PASTE', 'L']
   ];
   const directions = [
-    [38, '▲', '', '', '', '', 'Up'],
-    [37, '◂', '', '', '', '', 'Left'],
-    [39, '▸', '', '', '', '', 'Right'],
-    [40, '▼', '', '', '', '', 'Down']
+    [38, '', '', '', '', 'direction', 'Up'],
+    [37, '', '', '', '', 'direction', 'Left'],
+    [39, '', '', '', '', 'direction', 'Right'],
+    [40, '', '', '', '', 'direction', 'Down']
   ];
   const rows = [
     [
@@ -100,9 +100,9 @@
     const face = document.createElement('span');
     face.className = 'key-face';
     face.textContent = label;
-    if (shift) {
+    if (shift || variant === 'direction') {
       const arrow = document.createElement('span');
-      arrow.className = 'key-shift-arrow';
+      arrow.className = shift ? 'key-shift-arrow' : 'key-direction-arrow';
       face.append(arrow);
     }
     if (alpha) {
