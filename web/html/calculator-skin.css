@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-semibold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 body {
   padding: clamp(8px, 2.5vw, 26px) 0 16px;
   background: radial-gradient(ellipse 680px 790px at 50% 0%, #42403e, #222120 85%);
@@ -128,6 +144,7 @@ body {
 }
 
 .calculator-keyboard {
+  --printed-font: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
   --column-gap: clamp(1px, 1.1cqw, 6px);
   --row-gap: clamp(3px, 1.05cqw, 6px);
   --legend-height: clamp(20px, 5.3cqw, 26px);
@@ -252,18 +269,39 @@ body {
   align-content: end;
   min-width: 0;
   height: var(--legend-height);
-  gap: 0 0.3em;
-  font-family: "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif;
+  gap: 0 0.65em;
+  font-family: var(--printed-font);
   font-size: var(--legend-size);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  letter-spacing: -0.035em;
   pointer-events: none;
+}
+
+.key-legends > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
 }
 
 .key-legend-left { color: var(--legend-left); }
 .key-legend-right { color: var(--legend-right); }
+
+.key-legends:has(.key-legend-left > svg):has(.key-legend-right > svg) {
+  justify-content: space-evenly;
+}
+
+.key-legend-symbol,
+.key-face-symbol {
+  width: auto;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .key-face {
   display: flex;
@@ -280,17 +318,28 @@ body {
   background: linear-gradient(148deg, var(--face-top), var(--face) 76%);
   box-shadow: inset 0 1px 0 #fff3, inset 1px 0 #fff2,
     inset -1px -2px #1d161526, 0 0 0 1px var(--edge), 0 3px 0 var(--edge);
+  font-family: var(--printed-font);
   font-size: clamp(0.62rem, 2.85cqw, 0.93rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   transition: transform 95ms ease-out, box-shadow 95ms ease-out, filter 95ms ease-out;
   pointer-events: none;
 }
 
+.key-face-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.08em;
+}
+
+.key-face-symbol { stroke-width: 2; }
+.key-face-symbol--solid { fill: currentColor; stroke: none; }
+.key-face-symbol--inline { height: 0.72em; }
+
 .key-alpha {
   align-self: center;
   font-size: 0.76em;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--alpha-ink);
 }
 
@@ -344,17 +393,17 @@ body {
   padding-bottom: clamp(11px, 2.8cqw, 15px);
 }
 
-/* Match the visible height of the compact symbols to the neighboring capitals. */
-.key-row:last-child :is([data-key="48"], [data-key="190"], [data-key="32"]) .key-legends {
-  font-size: calc(1.5 * var(--legend-size));
+.key-row:last-child :is([data-key="48"], [data-key="190"], [data-key="32"]) .key-legend-symbol {
+  height: 1.3em;
 }
 
 .key-cancel {
   position: absolute;
   inset: calc(100% + 3px) 0 auto;
   color: #afd3fb;
+  font-family: var(--printed-font);
   font-size: var(--legend-size);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   pointer-events: none;
 }

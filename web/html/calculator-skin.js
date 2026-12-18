@@ -73,6 +73,61 @@
     ]
   ];
 
+  // Draw the printed symbols on a shared 16-unit grid with optical widths.
+  const keySymbols = new Map([
+    ['|', [5, 'M2.5 3v10']],
+    ['eˣ', [16, 'M2 9h6c0-5-6-4-6 0 0 3 3 5 6 3 M10 2l4 5m0-5-4 5']],
+    ['x²', [16, 'M2 7l6 6m0-6-6 6 M10 4c0-3 5-3 5-1 0 2-5 3-5 5h5']],
+    ['ˣ√y', [24, 'M1 3l4 5m0-5L1 8 M6 9h2l3 5 3-12h9 M17 6l2.5 4m2.5-4-4 8']],
+    ['Σ', [11, 'M9.5 3h-8l4.5 5-4.5 5h8']],
+    ['∂', [10, 'M3 2c4 0 6 4 5 8-1 4-6 4-6 0 0-3 4-4 6-2']],
+    ['∫', [9, 'M7.5 2c-4-2-3.5 4-4 7-.4 4-1.5 6-3 5']],
+    ['10ˣ', [22, 'M2 5l3-2v10 M2 13h6 M10 7c0-5 6-5 6 0v2c0 5-6 5-6 0z M18 2l3 4m0-4-3 4']],
+    ['≠', [12, 'M2 6h8M2 10h8M8 3l-4 10']],
+    ['=', [12, 'M2 6h8M2 10h8']],
+    ['≤', [12, 'M9 3 3 6.5 9 10M3 13h6']],
+    ['<', [11, 'M9 4 2 8l7 4']],
+    ['≥', [12, 'M3 3l6 3.5L3 10m0 3h6']],
+    ['>', [11, 'M2 4l7 4-7 4']],
+    ['[ ]', [15, 'M5 3H2v10h3m5-10h3v10h-3']],
+    ['″ ″', [15, 'M3 4 2 8m4-4L5 8m6-4-1 4m4-4-1 4']],
+    ['( )', [15, 'M5 3C1 6 1 10 5 13m5-10c4 3 4 7 0 10']],
+    ['−', [11, 'M2 8h7']],
+    ['#', [12, 'M5 3 3 13m6-10L7 13M2 6h8m-9 4h8']],
+    ['{ }', [16, 'M6 3C1 2 5 7 1 8c4 1 0 6 5 5m4-10c5-1 1 4 5 5-4 1 0 6-5 5']],
+    ['« »', [22, 'M5 5 1 8l4 3m4-6L5 8l4 3m4-6 4 3-4 3m4-6 4 3-4 3']],
+    ['∞', [18, 'M9 8c-2.3-2.4-3.3-3-4.8-3a3 3 0 0 0 0 6C6 11 7.4 9.5 9 8c2.3-2.4 3.3-3 4.8-3a3 3 0 0 1 0 6C12 11 10.6 9.5 9 8z']],
+    ['→', [15, 'M1.5 8h12m-4-3 4 3-4 3']],
+    ['::', [11, 'M3 5v.6m5-.6v.6m-5 5v.6m5-.6v.6']],
+    ['↵', [16, 'M14 3v6H2.5m4-3-4 3 4 3']],
+    ['π', [13, 'M1.5 7c0-2 1.5-3 3.5-3h6.5M5 4c0 4-.5 6-2 8m5.5-8v6c0 1.5 1 2.5 3 1.5']],
+    [',', [6, 'M3.5 9.5c.2 2-.4 3.5-2 4.5']],
+    ['▸', [7, 'M1 3l5 5-5 5z']],
+    ['′', [7, 'M4.5 4 2.5 8']],
+    ['⟵', [20, 'M1 8l6-5v3h12v4H7v3z']],
+    ['Yˣ', [18, 'M1.5 4l4 5 4-5M5.5 9v4 M12 2l4.5 5m0-5L12 7']],
+    ['√x', [20, 'M1 9h2l3 4L9 3h10 M12 7l5.5 6m0-6L12 13']],
+    ['+/−', [27, 'M2 8h7M5.5 4.5v7 M15 3l-4 10 M18 8h7']],
+    ['÷', [15, 'M2 8h11m-5.5-4v.3m0 7.4v.3']],
+    ['×', [14, 'M3 4l8 8m0-8-8 8']],
+    ['+', [14, 'M2 8h10M7 3v10']],
+    ['.', [6, 'M3 11v.4']]
+  ]);
+
+  function drawKeySymbol([width, outline], className) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const symbol = document.createElementNS(namespace, 'svg');
+    symbol.setAttribute('class', className);
+    symbol.setAttribute('aria-hidden', 'true');
+    symbol.setAttribute('viewBox', `0 0 ${width} 16`);
+    symbol.setAttribute('width', width);
+    symbol.setAttribute('height', '16');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', outline);
+    symbol.append(path);
+    return symbol;
+  }
+
   function keyButton([code, label, left, right, alpha, variant, accessibleName]) {
     const key = document.createElement('button');
     key.type = 'button';
@@ -91,7 +146,10 @@
         if (!text) continue;
         const legend = document.createElement('span');
         legend.className = 'key-legend-' + position;
-        legend.textContent = text;
+        const symbol = keySymbols.get(text);
+        if (symbol) legend.append(drawKeySymbol(symbol, 'key-legend-symbol'));
+        else if (text === '→NUM') legend.append(drawKeySymbol(keySymbols.get('→'), 'key-legend-symbol'), 'NUM');
+        else legend.textContent = text;
         legends.append(legend);
       }
       key.append(legends);
@@ -99,7 +157,20 @@
 
     const face = document.createElement('span');
     face.className = 'key-face';
-    face.textContent = label;
+    if (label) {
+      const faceLabel = document.createElement('span');
+      faceLabel.className = 'key-face-label';
+      const symbol = keySymbols.get(label);
+      if (label === 'STO▸') {
+        faceLabel.append('STO', drawKeySymbol(keySymbols.get('▸'), 'key-face-symbol key-face-symbol--solid key-face-symbol--inline'));
+      } else if (symbol) {
+        const className = label === '⟵' ? 'key-face-symbol key-face-symbol--solid' : 'key-face-symbol';
+        faceLabel.append(drawKeySymbol(symbol, className));
+      } else {
+        faceLabel.textContent = label;
+      }
+      face.append(faceLabel);
+    }
     if (shift || variant === 'direction') {
       const arrow = document.createElement('span');
       arrow.className = shift ? 'key-shift-arrow' : 'key-direction-arrow';
