@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#1a1a1a">
+  <meta name="theme-color" content="#1a2230">
 
   <!-- Open Graph / Facebook / WhatsApp -->
 
@@ -75,41 +75,14 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #1a1a1a;
+    background: #1a2230;
     color: #eee;
     font-family: system-ui, -apple-system, sans-serif;
-    overscroll-behavior-y: contain;
   }
   
   body {
     padding-top: 8px;
     padding-bottom: 8px;
-  }
-  
-  .calc-wrap {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    overflow: hidden;
-  }
-  
-  #canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    touch-action: pan-y;          /* permite scroll vertical */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-  
-  /* Cortes da calculadora apenas no mobile */
-  @media (max-width: 767px) {
-    #canvas {
-      margin-top: -18%;             /* esconde topo no mobile */
-      margin-bottom: -10%;          /* esconde rodape no mobile */
-    }
   }
   
   .info {
@@ -237,40 +210,6 @@
     border-radius: 4px;
   }
   
-  /* Bot?es de scroll flutuantes (apenas mobile) */
-  .scroll-btns {
-    position: fixed;
-    right: 6px;
-    bottom: 80px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    z-index: 99;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  
-  .scroll-btn {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: rgba(30, 30, 30, 0.85);
-    border: none;
-    color: #fff;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-  }
-  
-  .scroll-btn:active {
-    background: rgba(60, 60, 60, 0.95);
-  }
-  
   /* Tela de loading */
   .loader {
     position: fixed;
@@ -278,7 +217,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: #1a1a1a;
+    background: #1a2230;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -317,45 +256,31 @@
     font-size: 0.8em;
   }
   
-  /* DESKTOP: calculadora centralizada, escalando pela altura */
-  @media (min-width: 768px) {
-    body {
-      padding-top: 20px;
-    }
-    
-    .calc-wrap {
-      height: calc(100vh - 130px);  /* viewport menos espaco do ad embaixo */
-      align-items: flex-start;       /* gruda no topo em vez de centralizar */
-      overflow: hidden;              /* permite cortar topo e base no desktop */
-      margin-top: -8px;              /* gruda no topo da pagina */
-    }
-    
-    #canvas {
-      width: auto !important;
-      height: calc(100vh - 90px) !important;   /* altura aumentada apos cortes */
-      max-height: calc(100vh - 90px);
-      max-width: 95vw;
-      margin-top: -1% !important;    /* leve corte do topo no desktop */
-      margin-bottom: -3% !important; /* corte da base apos "CANCEL" */
-    }
-    
-    .scroll-btns {
-      display: none;
-    }
-  }
 </style>
+<link rel="stylesheet" href="calculator-skin.css?v=2">
 </head>
 <body>
   
-    <div class="loader" id="loader">
+  <div class="loader" id="loader">
     <div class="loader-spinner"></div>
     <div class="loader-text">Loading calculator...</div>
     <div class="loader-subtext">May take a few seconds on first visit</div>
   </div>
   
-  <div class="calc-wrap">
-    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
-  </div>
+  <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
+    <header class="calculator-brand">
+      <span class="calculator-model">HP 50g</span>
+      <span class="calculator-kind">Graphing calculator</span>
+    </header>
+    <div class="calculator-bezel">
+      <div class="calculator-display">
+        <canvas id="canvas" width="538" height="1137" role="img"
+          aria-label="Calculator display" data-dom-keyboard></canvas>
+        <div class="screen-keys" id="screenKeys"></div>
+      </div>
+    </div>
+    <div class="calculator-keyboard" aria-label="Calculator keys" id="calculatorKeys"></div>
+  </main>
 
   <div class="hp-import">
     <button id="importHpButton" type="button" disabled>Import HP file</button>
@@ -377,7 +302,7 @@
     <h2>Features</h2>
     <p>Full RPL programming, symbolic math (CAS), graphing, matrices, equation solver, unit conversions - all functions of the original HP 50g.</p>
     <h2>How to use</h2>
-    <p>Tap the keys as you would on the physical calculator. On mobile, use the arrow buttons on the right to scroll through all keys.</p>
+    <p>Tap the keys as you would on the physical calculator. Swipe up or down to scroll through the keypad on a touch screen.</p>
     <p>In RPN mode, import a compatible HP binary file (.hp, .lib or another extension). Extract ZIP downloads first. The imported object appears on stack level 1. Press <strong>EVAL</strong> to run a program, or follow the author's installation instructions for a library. Use <strong>Load saved file</strong> to load the same file again on this browser.</p>
     <h2>About</h2>
     <p>Made by Claudio_ymt - <a href="mailto:claudiojrrs@hotmail.com">claudiojrrs@hotmail.com</a></p>
@@ -404,15 +329,6 @@
       <p>You can also open an issue on the <a href="https://github.com/Claudio-ymt/emu48android/issues" target="_blank" rel="noopener">GitHub repository</a>.</p>
     </details>
   </section>
-
-  <div class="scroll-btns">
-    <button class="scroll-btn" id="scrollUpBtn" aria-label="Scroll up">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-    </button>
-    <button class="scroll-btn" id="scrollDownBtn" aria-label="Scroll down">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-    </button>
-  </div>
 
   <script>
     (function() {
@@ -748,75 +664,6 @@
       window.emu50gCalculatorBeepEnabled = calculatorBeepEnabled;
       window.emu50gCalculatorKeyClickEnabled = calculatorKeyClickEnabled;
 
-      function physicalKeyToVirtKey(event) {
-        var code = event.code || '';
-        if (/^Digit[0-9]$/.test(code)) return code.charCodeAt(5);
-        if (/^Key[A-Z]$/.test(code)) return code.charCodeAt(3);
-        if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) return 111 + parseInt(code.substring(1), 10);
-        if (/^Numpad[0-9]$/.test(code)) return 96 + parseInt(code.substring(6), 10);
-
-        switch (code) {
-          case 'Backspace': return 8;
-          case 'Tab': return 9;
-          case 'Enter':
-          case 'NumpadEnter': return 13;
-          case 'Escape': return 27;
-          case 'Space': return 32;
-          case 'PageUp': return 33;
-          case 'PageDown': return 34;
-          case 'End': return 35;
-          case 'Home': return 36;
-          case 'ArrowLeft': return 37;
-          case 'ArrowUp': return 38;
-          case 'ArrowRight': return 39;
-          case 'ArrowDown': return 40;
-          case 'Delete': return 46;
-          case 'ShiftLeft':
-          case 'ShiftRight': return 16;
-          case 'ControlLeft':
-          case 'ControlRight': return 17;
-          case 'NumpadMultiply': return 106;
-          case 'NumpadAdd': return 107;
-          case 'NumpadSubtract': return 109;
-          case 'NumpadDecimal':
-          case 'NumpadComma': return 110;
-          case 'NumpadDivide': return 111;
-          case 'Semicolon': return 186;
-          case 'Equal': return 187;
-          case 'Comma': return 188;
-          case 'Minus': return 189;
-          case 'Period': return 190;
-          case 'Slash': return 191;
-          case 'Backquote': return 192;
-          case 'BracketLeft': return 219;
-          case 'Backslash': return 220;
-          case 'BracketRight': return 221;
-          case 'Quote': return 222;
-          default: return 0;
-        }
-      }
-
-      function sendPhysicalKey(event, pressed) {
-        if (!window.Module) return;
-        var fn = pressed ? Module._web_key_down : Module._web_key_up;
-        if (typeof fn !== 'function') return;
-        var virtKey = physicalKeyToVirtKey(event);
-        if (!virtKey) return;
-        if (event.target === savedHpFile ||
-            ((event.target === importButton || event.target === loadHpFile) && (virtKey === 9 || virtKey === 13 || virtKey === 32))) return;
-        event.preventDefault();
-        fn(virtKey);
-      }
-
-      document.addEventListener('keydown', function(event) {
-        if (event.repeat) return;
-        sendPhysicalKey(event, true);
-      }, true);
-
-      document.addEventListener('keyup', function(event) {
-        sendPhysicalKey(event, false);
-      }, true);
-
       var persistQueue = Promise.resolve();
       var persistStarted = false;
       var persistenceReady = false;
@@ -950,6 +797,7 @@
             importStatus.textContent = file.name + ' is on stack level 1. Press EVAL to run a program.' +
               (saved && copied ? ' File and calculator memory saved in this browser.' :
                 ' The browser could not save ' + (saved ? 'a copy of the file.' : 'the calculator memory.'));
+            document.querySelector('.calculator').focus({ preventScroll: true });
           } else if (result === 2) {
             importStatus.textContent = 'The calculator does not have enough free memory for this file.';
           } else if (result === 3) {
@@ -988,7 +836,7 @@
         });
       };
 
-      var assetVersion = 'hp-flash-v1';
+      var assetVersion = 'hp-skin-v1';
 
       var Module = window.Module = {
         locateFile: function(path, prefix) {
@@ -1019,7 +867,6 @@
           } catch (e) {
             console.error('IDBFS mount failed:', e);
             module.removeRunDependency('idbfs');
-            module.removeRunDependency('idbfs');
           }
         }],
         onRuntimeInitialized: function() {
@@ -1037,22 +884,8 @@
       };
     })();
   </script>
-  <script>
-    // Bot es de scroll: rolam a p gina em ~70% da altura vis vel por clique
-    (function() {
-      var upBtn = document.getElementById('scrollUpBtn');
-      var downBtn = document.getElementById('scrollDownBtn');
-      
-      function scrollBy(direction) {
-        var amount = window.innerHeight * 0.45 * direction;
-        window.scrollBy({ top: amount, left: 0, behavior: 'smooth' });
-      }
-      
-      upBtn.addEventListener('click', function() { scrollBy(-1); });
-      downBtn.addEventListener('click', function() { scrollBy(1); });
-    })();
-  </script>
-  <script src="emu48.js?v=hp-flash-v1"></script>
+  <script src="calculator-skin.js?v=2"></script>
+  <script src="emu48.js?v=hp-skin-v1"></script>
 </body>
 </html>
 

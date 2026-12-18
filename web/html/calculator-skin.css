@@ -1,0 +1,276 @@
+body {
+  padding: clamp(8px, 2.5vw, 28px) 0 16px;
+  background: radial-gradient(ellipse 640px 820px at 50% 0%, #2c3b51 0%, #1a2230 90%);
+}
+
+.calculator {
+  --key-gap: clamp(4px, 1.35vw, 8px);
+  --legend-left: #d2e9ff;
+  --legend-right: #ffc178;
+  width: min(546px, calc(100% - 16px));
+  margin-inline: auto;
+  padding: clamp(11px, 4vw, 25px);
+  border: 1px solid #8094aa;
+  border-radius: clamp(23px, 6vw, 44px) clamp(23px, 6vw, 44px) clamp(26px, 7vw, 48px) clamp(26px, 7vw, 48px);
+  background: linear-gradient(145deg, #4a5d74, #35455b 52%, #2c394b);
+  box-shadow: inset 0 1px 0 #c0d4e155, inset 0 -4px 0 #71839944, 0 16px 36px #0b16204d;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.calculator-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  padding: 0 5px clamp(9px, 2vw, 14px);
+  color: #f0f7ff;
+}
+
+.calculator-model {
+  font-size: clamp(1.35rem, 4.7vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.calculator-kind {
+  font-size: clamp(0.65rem, 2.45vw, 0.78rem);
+  font-weight: 650;
+  color: #d9e7f5;
+}
+
+.calculator-bezel {
+  padding: clamp(5px, 1.8vw, 11px);
+  border-radius: clamp(11px, 3vw, 20px);
+  background: #24364a;
+  box-shadow: inset 0 -1px 0 #90a3b166, inset 0 2px 3px #192938;
+}
+
+.calculator-display {
+  position: relative;
+  /* The KML LCD and annunciators, with a small margin around their edges. */
+  aspect-ratio: 401 / 263;
+  border-radius: clamp(4px, 1.25vw, 9px);
+  overflow: hidden;
+  background: #a8c0b0;
+}
+
+#canvas {
+  position: absolute;
+  inset: calc(-103 / 263 * 100%) auto auto calc(-65 / 401 * 100%);
+  width: calc(538 / 401 * 100%);
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.screen-keys {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: max(28px, 13%);
+}
+
+.screen-keys button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen-keys button[data-contact],
+.screen-keys button[data-native] {
+  background: #e4fff75c;
+}
+
+.calculator-keyboard {
+  display: grid;
+  gap: clamp(5px, 1.25vw, 8px);
+  margin-top: clamp(4px, 1.1vw, 7px);
+}
+
+.key-row,
+.key-function,
+.calculator-nav,
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--key-gap);
+}
+
+.key-function {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.calculator-nav {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.calculator-nav > .calc-key {
+  grid-column: span 2;
+}
+
+.dpad {
+  grid-area: 1 / 7 / span 2 / span 6;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.dpad .calc-key {
+  min-height: 44px;
+  padding: 0;
+}
+
+.dpad .key-face {
+  border-radius: 14px;
+  font-size: clamp(1.02rem, 3.5vw, 1.32rem);
+}
+
+.dpad [data-key="38"] { grid-area: 1 / 2; }
+.dpad [data-key="37"] { grid-area: 2 / 1; }
+.dpad [data-key="39"] { grid-area: 2 / 3; }
+.dpad [data-key="40"] { grid-area: 3 / 2; }
+
+.calc-key {
+  --face: #627891;
+  --face-top: #768ca5;
+  --edge: #283a4b;
+  --ink: #fff;
+  --alpha-ink: #fff0a4;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 3px;
+  min-width: 0;
+  min-height: clamp(48px, 11vw, 57px);
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.calc-key--plain { grid-template-rows: 1fr; }
+
+.key-legends {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0.18em 0.36em;
+  min-height: 1.05em;
+  font-family: "Arial Narrow", "Liberation Sans Narrow", system-ui, sans-serif;
+  font-size: clamp(7.5px, 2.12vw, 10px);
+  font-weight: 750;
+  line-height: 1.06;
+  white-space: nowrap;
+  letter-spacing: -0.025em;
+  pointer-events: none;
+}
+
+.key-legend-left { color: var(--legend-left); }
+.key-legend-right { color: var(--legend-right); }
+
+.key-face {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 0;
+  padding: 0.12em 0.18em;
+  border: 1px solid #d8efff38;
+  border-radius: clamp(7px, 1.8vw, 10px);
+  background: linear-gradient(155deg, var(--face-top), var(--face));
+  box-shadow: inset 0 1px 0 #fff4, 0 3px 0 var(--edge);
+  font-size: clamp(0.7rem, 2.75vw, 0.94rem);
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 95ms ease-out, box-shadow 95ms ease-out, filter 95ms ease-out;
+  pointer-events: none;
+}
+
+.key-alpha {
+  align-self: end;
+  margin-bottom: 0.35em;
+  font-size: 0.64em;
+  font-weight: 800;
+  color: var(--alpha-ink);
+}
+
+.calc-key--soft { --face-top: #83a8ad; --face: #678d95; --edge: #2e515d; --ink: #102c34; --alpha-ink: #2e4343; }
+.calc-key--number { --face-top: #f0f4f7; --face: #cbd7e4; --edge: #6c8098; --ink: #203245; }
+.calc-key--operator { --face-top: #8e9fcb; --face: #6579a5; --edge: #354663; --ink: #091c35; }
+.calc-key--alpha { --face-top: #fce69a; --face: #edc75b; --edge: #8e6a2b; --ink: #483617; }
+.calc-key--shift-left { --face-top: #e3f2ff; --face: #aabed5; --edge: #677e9f; --ink: #193052; }
+.calc-key--shift-right { --face-top: #ffc392; --face: #ef9a67; --edge: #885039; --ink: #482716; }
+.calc-key--enter { --face-top: #b7e0cb; --face: #86bca7; --edge: #486f66; --ink: #153830; }
+
+.calculator-nav .key-face { font-size: clamp(0.62rem, 2.65vw, 0.9rem); }
+.key-function .key-face { font-size: clamp(0.75rem, 2.75vw, 0.92rem); }
+.calc-key--number .key-face,
+.calc-key--operator .key-face,
+.calc-key--shift-left .key-face,
+.calc-key--shift-right .key-face { font-size: clamp(1.2rem, 4.6vw, 1.7rem); }
+
+.calc-key[data-contact] .key-face,
+.calc-key[data-native] .key-face {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 2px #172b4266, 0 1px 0 var(--edge);
+  filter: brightness(1.12);
+}
+
+@media (hover: hover) {
+  .calc-key:hover .key-face { filter: brightness(1.13); }
+}
+
+.calculator:focus { outline: none; }
+
+.calculator button:focus-visible {
+  outline: 2px solid #d0f1ff;
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+@media (max-width: 359px) {
+  .calculator { padding-inline: 8px; }
+  .key-legends { letter-spacing: -0.045em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key-face { transition: none; }
+}
+
+.calc-key--on .key-face {
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.key-cancel {
+  color: #e1f5ff;
+  font-size: 0.51em;
+  letter-spacing: 0.045em;
+}
+
+.key-shift-arrow {
+  width: 1.05em;
+  height: 0.75em;
+  background: currentColor;
+  clip-path: polygon(0 39%, 43% 0, 43% 27%, 100% 27%, 100% 100%, 74% 100%, 74% 54%, 43% 54%, 43% 78%);
+}
+
+.calc-key--shift-right .key-shift-arrow {
+  transform: scaleX(-1);
+}

@@ -678,6 +678,14 @@ static int emulatorStart(const char *kmlPath) {
         }
     }
 
+    // A browser can checkpoint between key-down and key-up. Physical
+    // contacts do not survive a reload, so restore them in the released state.
+    memset(Chipset.Keyboard_Row, 0, sizeof(Chipset.Keyboard_Row));
+    Chipset.IR15X = 0;
+    Chipset.in = 0;
+    Chipset.intd = FALSE;
+    ReloadButtons(Chipset.Keyboard_Row, ARRAYSIZEOF(Chipset.Keyboard_Row));
+
     nState     = SM_RUN;
     nNextState = SM_RUN;
 
@@ -941,6 +949,11 @@ int main(int argc, char *argv[]) {
     LOGD("=== win32Init() done ==="); 
     win32Init();
     LOGD("=== win32Init() done ==="); 
+    // The web skin dispatches keyboard input itself. Keep SDL's global
+    // keyboard handling for the standalone Emscripten test page.
+    if (EM_ASM_INT({ return Module.canvas.hasAttribute('data-dom-keyboard'); })) {
+        SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
+    }
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         LOGE("SDL_Init failed: %s", SDL_GetError());
         return 1;
