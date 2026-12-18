@@ -178,6 +178,7 @@ DWORD RPL_SkipOb(DWORD d)
 	case SEMI: return d; // SEMI
 	case DOIDNT: // Global Name
 	case DOLAM:  // Local Name
+		return d + 7 + Read2(d+5)*2;
 	case DOTAG:  // Tagged
 		Npeek(X,d+5,2); n = 7 + Npack(X,2)*2;
 		return RPL_SkipOb(d+n);
@@ -247,13 +248,13 @@ DWORD RPL_SkipOb(DWORD d)
 	return d+l;
 }
 
-DWORD RPL_ObjectSize(BYTE *o,DWORD s)
+static DWORD ObjectSize(BYTE *o,DWORD s,UINT depth)
 {
 	#define SERIES49 (cCurrentRomType=='X' || cCurrentRomType=='2' || cCurrentRomType=='Q')
 
 	DWORD n, l = 0;
 
-	if (s < 5) return BAD_OB;				// size too small for prolog
+	if (s < 5 || depth == 128) return BAD_OB;				// size too small for prolog
 	n = Npack(o,5);							// read prolog
 	switch (n)
 	{
@@ -280,7 +281,7 @@ DWORD RPL_ObjectSize(BYTE *o,DWORD s)
 		{
 			l += n;
 			if (l > s) return BAD_OB;		// prevent negative size argument
-			n = RPL_ObjectSize(o+l,s-l);	// get new object
+			n = ObjectSize(o+l,s-l,depth+1);	// get new object
 			if (n == BAD_OB) return BAD_OB;	// buffer overflow
 		}
 		while (n);
@@ -289,11 +290,14 @@ DWORD RPL_ObjectSize(BYTE *o,DWORD s)
 	case SEMI: l =  0; break; // SEMI
 	case DOIDNT: // Global Name
 	case DOLAM:  // Local Name
+		if (s < 7) return BAD_OB;
+		l = 7 + Npack(o+5,2) * 2;
+		break;
 	case DOTAG:  // Tagged
 		if (s < 5 + 2) return BAD_OB;
 		l = 7 + Npack(o+5,2) * 2;			// prolog + name length
 		if (l > s) return BAD_OB;			// prevent negative size argument
-		n = RPL_ObjectSize(o+l,s-l);		// get new object
+		n = ObjectSize(o+l,s-l,depth+1);		// get new object
 		if (n == BAD_OB) return BAD_OB;		// buffer overflow
 		l += n;
 		break;
@@ -311,7 +315,7 @@ DWORD RPL_ObjectSize(BYTE *o,DWORD s)
 			n = Npack(o+l,2) * 2 + 4;
 			l += n;
 			if (l > s) return BAD_OB;		// prevent negative size argument
-			n = RPL_ObjectSize(o+l,s-l);	// next rrp
+			n = ObjectSize(o+l,s-l,depth+1);	// next rrp
 			if (n == BAD_OB) return BAD_OB;	// buffer overflow
 			l += n;
 		}
@@ -345,6 +349,7 @@ DWORD RPL_ObjectSize(BYTE *o,DWORD s)
 	case DOCODE:    // Code
 		if (s < 5 + 5) return BAD_OB;
 		l = 5 + Npack(o+5,5);
+		if (l < 10) return BAD_OB;
 		break;
 	case DOLNGREAL: // Precision Real (HP49G)
 		l = 5;
@@ -370,14 +375,21 @@ DWORD RPL_ObjectSize(BYTE *o,DWORD s)
 			l += Npack(o+l,5);
 		}
 		break;
-	default: l = 5;
+	default:
+		if (depth == 0) return BAD_OB;
+		l = 5;
 	}
 	return (s >= l) ? l : BAD_OB;
 
 	#undef SERIES49
 }
 
-DWORD RPL_CreateTemp(DWORD l,BOOL bGarbageCol)
+DWORD RPL_ObjectSize(BYTE *o,DWORD s)
+{
+	return ObjectSize(o,s,0);
+}
+
+static DWORD CreateTemp(DWORD l,BOOL bGarbageCol,DWORD stackSpace)
 {
 	DWORD a, b, c;
 	BYTE *p;
@@ -385,23 +397,42 @@ DWORD RPL_CreateTemp(DWORD l,BOOL bGarbageCol)
 	l += 6;									// memory for link field (5) + marker (1) and end
 	b = Read5(RSKTOP);						// tail address of rtn stack
 	c = Read5(DSKTOP);						// top of data stack
-	if ((b+l)>c && bGarbageCol)				// there's not enough memory to move DSKTOP
+	if ((b+l+stackSpace)>c && bGarbageCol)				// there's not enough memory to move DSKTOP
 	{
 		RPL_GarbageCol();					// do a garbage collection
 		b = Read5(RSKTOP);					// reload tail address of rtn stack
 		c = Read5(DSKTOP);					// reload top of data stack
 	}
-	if ((b+l)>c) return 0;					// check if now there's enough memory to move DSKTOP
+	if ((b+l+stackSpace)>c) return 0;					// check if now there's enough memory to move DSKTOP
 	a = Read5(TEMPTOP);						// tail address of top object
+	p = (LPBYTE) malloc(b-a);
+	if (p == NULL && b != a) return 0;
 	Write5(TEMPTOP, a+l);					// adjust new end of top object
 	Write5(RSKTOP,  b+l);					// adjust new end of rtn stack
 	Write5(AVMEM, (c-b-l)/5);				// calculate free memory (*5 nibbles)
-	p = (LPBYTE) malloc(b-a);				// move down rtn stack
-	Npeek(p,a,b-a);
-	Nwrite(p,a+l,b-a);
+	if (b != a)
+	{
+		Npeek(p,a,b-a);
+		Nwrite(p,a+l,b-a);
+	}
 	free(p);
 	Write5(a+l-5,l);						// set object length field
 	return (a+1);							// return base address of new object
+}
+
+DWORD RPL_CreateTemp(DWORD l,BOOL bGarbageCol)
+{
+	return CreateTemp(l,bGarbageCol,0);
+}
+
+BOOL RPL_PushObject(BYTE *object,DWORD size)
+{
+	// Reserve the data stack entry along with the temporary object.
+	DWORD address = CreateTemp(size,TRUE,5);
+	if (address == 0) return FALSE;
+	Nwrite(object,address,size);
+	RPL_Push(1,address);
+	return TRUE;
 }
 
 UINT RPL_Depth(VOID)

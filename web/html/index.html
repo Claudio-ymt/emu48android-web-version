@@ -121,6 +121,47 @@
     font-size: 0.8em;
   }
   
+  .hp-import {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    padding: 12px 16px;
+  }
+
+  .hp-import button,
+  .hp-import select {
+    min-height: 44px;
+    padding: 8px 16px;
+    background: #24262c;
+    border: 1px solid #565b67;
+    color: #eee;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .hp-import select {
+    max-width: min(56vw, 280px);
+  }
+
+  .hp-import button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .hp-import p {
+    max-width: 42ch;
+    margin: 0;
+    color: #ccc;
+    font-size: 0.85rem;
+  }
+
+  .hp-import p:empty {
+    display: none;
+  }
+
   .info h1 {
     font-size: 1.1em;
     margin-top: 0;
@@ -316,6 +357,16 @@
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
   </div>
 
+  <div class="hp-import">
+    <button id="importHpButton" type="button" disabled>Import HP file</button>
+    <input id="importHpFile" type="file" hidden>
+    <div id="savedHpFiles" hidden>
+      <select id="savedHpFile" aria-label="Saved HP files"></select>
+      <button id="loadHpFile" type="button">Load saved file</button>
+    </div>
+    <p id="importHpStatus" role="status"></p>
+  </div>
+
   <div class="ad-inline" id="adSlot">
     <!-- AdSense code goes here when ready -->
   </div>
@@ -327,6 +378,7 @@
     <p>Full RPL programming, symbolic math (CAS), graphing, matrices, equation solver, unit conversions - all functions of the original HP 50g.</p>
     <h2>How to use</h2>
     <p>Tap the keys as you would on the physical calculator. On mobile, use the arrow buttons on the right to scroll through all keys.</p>
+    <p>In RPN mode, import a compatible HP binary file (.hp, .lib or another extension). Extract ZIP downloads first. The imported object appears on stack level 1. Press <strong>EVAL</strong> to run a program, or follow the author's installation instructions for a library. Use <strong>Load saved file</strong> to load the same file again on this browser.</p>
     <h2>About</h2>
     <p>Made by Claudio_ymt - <a href="mailto:claudiojrrs@hotmail.com">claudiojrrs@hotmail.com</a></p>
     <p>Based on the open source project <a href="https://github.com/Claudio-ymt/emu48android" target="_blank" rel="noopener">emu48android</a>, distributed under the GPL-2.0 license.</p>
@@ -750,6 +802,8 @@
         if (typeof fn !== 'function') return;
         var virtKey = physicalKeyToVirtKey(event);
         if (!virtKey) return;
+        if (event.target === savedHpFile ||
+            ((event.target === importButton || event.target === loadHpFile) && (virtKey === 9 || virtKey === 13 || virtKey === 32))) return;
         event.preventDefault();
         fn(virtKey);
       }
@@ -763,41 +817,158 @@
         sendPhysicalKey(event, false);
       }, true);
 
-      var persistSyncBusy = false;
-      var persistSyncQueued = false;
+      var persistQueue = Promise.resolve();
       var persistStarted = false;
+      var persistenceReady = false;
 
       function syncPersistentState(reason) {
-        if (!window.Module || typeof Module._persist_state_now !== 'function') return;
-        if (!Module.FS || typeof Module.FS.syncfs !== 'function') return;
+        persistQueue = persistQueue.then(function() {
+          if (!persistenceReady || Module._persist_state_now() !== 1) return false;
 
-        var ok = 0;
-        try {
-          ok = Module._persist_state_now();
-        } catch (e) {
-          console.error('State save failed:', e);
-          return;
-        }
-        if (ok !== 1) return;
-
-        if (persistSyncBusy) {
-          persistSyncQueued = true;
-          return;
-        }
-
-        persistSyncBusy = true;
-        Module.FS.syncfs(false, function(err) {
-          persistSyncBusy = false;
-          if (err) {
-            console.error('State sync failed:', err);
-          } else {
-            console.log('State synced:', reason);
-          }
-          if (persistSyncQueued) {
-            persistSyncQueued = false;
-            syncPersistentState('queued');
-          }
+          return new Promise(function(resolve) {
+            Module.FS.syncfs(false, function(err) {
+              if (err) console.error('State sync failed:', err);
+              else console.log('State synced:', reason);
+              resolve(!err);
+            });
+          });
+        }).catch(function(err) {
+          console.error('State save failed:', err);
+          return false;
         });
+
+        return persistQueue;
+      }
+
+      var importButton = document.getElementById('importHpButton');
+      var importFile = document.getElementById('importHpFile');
+      var importStatus = document.getElementById('importHpStatus');
+
+      importButton.addEventListener('click', function() {
+        importFile.click();
+      });
+
+      var savedHpFiles = document.getElementById('savedHpFiles');
+      var savedHpFile = document.getElementById('savedHpFile');
+      var loadHpFile = document.getElementById('loadHpFile');
+      var savedHpDirectory = '/persist/hp-files';
+
+      function renderSavedHpFiles() {
+        var selected = savedHpFile.value;
+        savedHpFile.replaceChildren();
+        if (Module.FS.analyzePath(savedHpDirectory).exists) {
+          Module.FS.readdir(savedHpDirectory).filter(function(name) {
+            return name.startsWith('file-');
+          }).sort().forEach(function(name) {
+            savedHpFile.add(new Option(decodeURIComponent(name.slice(5)), name));
+          });
+        }
+        if (Array.from(savedHpFile.options).some(function(option) { return option.value === selected; })) {
+          savedHpFile.value = selected;
+        }
+        savedHpFiles.hidden = !savedHpFile.options.length;
+      }
+
+      function rememberHpFile(name, bytes) {
+        var fs = Module.FS;
+        if (!fs.analyzePath(savedHpDirectory).exists) fs.mkdir(savedHpDirectory);
+        var label = name;
+        var copy = 1;
+        while (true) {
+          var path = savedHpDirectory + '/file-' + encodeURIComponent(label);
+          if (!fs.analyzePath(path).exists) {
+            fs.writeFile(path, bytes);
+            return;
+          }
+          var previous = fs.readFile(path);
+          if (previous.length === bytes.length && previous.every(function(value, i) { return value === bytes[i]; })) {
+            return;
+          }
+          label = name + ' (' + ++copy + ')';
+        }
+      }
+
+      importFile.addEventListener('change', function() {
+        var file = importFile.files[0];
+        importFile.value = '';
+        if (file) importHpObject(file, true);
+      });
+
+      loadHpFile.addEventListener('click', function() {
+        var option = savedHpFile.selectedOptions[0];
+        if (!option || importButton.disabled) return;
+        try {
+          var bytes = Module.FS.readFile(savedHpDirectory + '/' + option.value);
+          importHpObject(new File([bytes], option.text), false);
+        } catch (err) {
+          console.error('Saved HP file could not be read:', err);
+          importStatus.textContent = 'The saved HP file could not be read.';
+        }
+      });
+
+      async function importHpObject(file, remember) {
+        if (importButton.disabled) return;
+        if (file.size < 11 || file.size > 512 * 1024) {
+          importStatus.textContent = 'Choose an HP binary file up to 512 KB.';
+          return;
+        }
+
+        var path = '/hp-import';
+        var staged = false;
+        importButton.disabled = true;
+        loadHpFile.disabled = true;
+        importStatus.textContent = 'Importing...';
+        try {
+          var bytes = new Uint8Array(await file.arrayBuffer());
+          Module.FS.writeFile(path, bytes);
+          staged = true;
+
+          var result = Module._web_import_object();
+          var deadline = performance.now() + 1500;
+          while (result === 3 && performance.now() < deadline) {
+            await new Promise(function(resolve) { setTimeout(resolve, 50); });
+            result = Module._web_import_object();
+          }
+
+          if (result === 0) {
+            // Pulse the calculator's ON key to refresh the ROM's stack view.
+            var onKey = 27;
+            Module._web_key_down(onKey);
+            await new Promise(function(resolve) { setTimeout(resolve, 200); });
+            Module._web_key_up(onKey);
+            var copied = !remember;
+            if (remember && persistenceReady) {
+              try {
+                rememberHpFile(file.name, bytes);
+                copied = true;
+              } catch (err) {
+                console.error('HP file could not be saved:', err);
+              }
+            }
+            var saved = await syncPersistentState('HP file import');
+            if (saved && copied) renderSavedHpFiles();
+            importStatus.textContent = file.name + ' is on stack level 1. Press EVAL to run a program.' +
+              (saved && copied ? ' File and calculator memory saved in this browser.' :
+                ' The browser could not save ' + (saved ? 'a copy of the file.' : 'the calculator memory.'));
+          } else if (result === 2) {
+            importStatus.textContent = 'The calculator does not have enough free memory for this file.';
+          } else if (result === 3) {
+            importStatus.textContent = 'Wait for the calculator to finish, then try again.';
+          } else if (result === 5) {
+            importStatus.textContent = 'On the calculator, choose MODE, set Operating Mode to RPN, and press OK, then import again.';
+          } else if (result === 1) {
+            importStatus.textContent = 'This file is not a supported HP binary object. Extract ZIP downloads first.';
+          } else {
+            importStatus.textContent = 'The HP file could not be read.';
+          }
+        } catch (err) {
+          console.error('HP file import failed:', err);
+          importStatus.textContent = 'The HP file could not be read.';
+        } finally {
+          if (staged) Module.FS.unlink(path);
+          importButton.disabled = false;
+          loadHpFile.disabled = false;
+        }
       }
 
       window.emu50gStartPersistence = function() {
@@ -817,7 +988,7 @@
         });
       };
 
-      var assetVersion = '20260520-inputyield3';
+      var assetVersion = 'hp-import-v1';
 
       var Module = window.Module = {
         locateFile: function(path, prefix) {
@@ -842,10 +1013,12 @@
             fs.mount(idbfs, {}, '/persist');
             fs.syncfs(true, function(err) {
               if (err) console.error('Initial state sync failed:', err);
+              persistenceReady = !err;
               module.removeRunDependency('idbfs');
             });
           } catch (e) {
             console.error('IDBFS mount failed:', e);
+            module.removeRunDependency('idbfs');
             module.removeRunDependency('idbfs');
           }
         }],
@@ -857,6 +1030,8 @@
             // Remove do DOM depois da anima  o de fade
             setTimeout(function() { loader.remove(); }, 500);
           }
+          importButton.disabled = typeof Module._web_import_object !== 'function';
+          if (persistenceReady) renderSavedHpFiles();
           window.emu50gStartPersistence();
         }
       };
@@ -877,7 +1052,7 @@
       downBtn.addEventListener('click', function() { scrollBy(1); });
     })();
   </script>
-  <script src="emu48.js?v=20260520-inputyield3"></script>
+  <script src="emu48.js?v=hp-import-v1"></script>
 </body>
 </html>
 

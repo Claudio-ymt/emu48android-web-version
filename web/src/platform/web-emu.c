@@ -818,6 +818,86 @@ static int emulatorStart(const char *kmlPath) {
     return 0;
 }
 
+// Return codes consumed by the browser import control.
+enum WebImportResult {
+    WEB_IMPORT_OK,
+    WEB_IMPORT_INVALID,
+    WEB_IMPORT_NO_MEMORY,
+    WEB_IMPORT_BUSY,
+    WEB_IMPORT_READ_ERROR,
+    WEB_IMPORT_NEEDS_RPN
+};
+
+EMSCRIPTEN_KEEPALIVE
+int web_import_object(void) {
+    // JavaScript runs while the CPU yields. The ROM must also be idle before
+    // we modify its RPL stack and temporary object area.
+    if (!bDocumentAvail || nState != SM_RUN || nNextState != SM_RUN ||
+        !Chipset.Shutdn || Chipset.bShutdnWake) {
+        return WEB_IMPORT_BUSY;
+    }
+
+    // Flag -95 selects algebraic mode on the HP 50g. In algebraic mode the ROM
+    // uses the data stack internally and can consume an injected object.
+    if (RPL_GetSystemFlag(95)) return WEB_IMPORT_NEEDS_RPN;
+
+    FILE *file = fopen("/hp-import", "rb");
+    if (!file) return WEB_IMPORT_READ_ERROR;
+
+    BYTE header[8];
+    if (fread(header, 1, sizeof(header), file) != sizeof(header) ||
+        (memcmp(header, "HPHP48-", 7) != 0 && memcmp(header, "HPHP49-", 7) != 0)) {
+        fclose(file);
+        return WEB_IMPORT_INVALID;
+    }
+
+    if (fseek(file, 0, SEEK_END) != 0) {
+        fclose(file);
+        return WEB_IMPORT_READ_ERROR;
+    }
+    const long size = ftell(file);
+    // The Saturn address space holds at most 2^20 nibbles.
+    if (size < 11 || size > 512 * 1024) {
+        fclose(file);
+        return WEB_IMPORT_INVALID;
+    }
+    if (fseek(file, sizeof(header), SEEK_SET) != 0) {
+        fclose(file);
+        return WEB_IMPORT_READ_ERROR;
+    }
+
+    const DWORD bytes = size - sizeof(header);
+    BYTE *nibbles = malloc(2 * bytes);
+    if (!nibbles) {
+        fclose(file);
+        return WEB_IMPORT_NO_MEMORY;
+    }
+    if (fread(nibbles + bytes, 1, bytes, file) != bytes) {
+        fclose(file);
+        free(nibbles);
+        return WEB_IMPORT_READ_ERROR;
+    }
+    fclose(file);
+
+    for (DWORD i = 0; i < bytes; i++) {
+        const BYTE packed = nibbles[bytes + i];
+        nibbles[2 * i] = packed & 0xf;
+        nibbles[2 * i + 1] = packed >> 4;
+    }
+
+    const DWORD objectSize = RPL_ObjectSize(nibbles, 2 * bytes);
+    if (!objectSize || objectSize == BAD_OB || 2 * bytes - objectSize > 1) {
+        free(nibbles);
+        return WEB_IMPORT_INVALID;
+    }
+
+    const BOOL imported = RPL_PushObject(nibbles, objectSize);
+    free(nibbles);
+    if (!imported) return WEB_IMPORT_NO_MEMORY;
+
+    return WEB_IMPORT_OK;
+}
+
 // Called by JS after user activity/at intervals. JS then calls FS.syncfs()
 // to flush /persist/state.e49 from MEMFS into IndexedDB.
 extern BOOL SaveDocumentAs(LPCTSTR szFilename);
