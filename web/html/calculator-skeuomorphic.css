@@ -1,9 +1,9 @@
 /* Materials and raised profiles only. The shared skin owns the LCD and key layout. */
-html[data-skin="skeuomorphic"] body {
+body {
   background: radial-gradient(ellipse 720px 920px at 50% 0%, #504941, #252322 89%);
 }
 
-[data-skin="skeuomorphic"] .calculator {
+.calculator {
   position: relative;
   border-color: #8a8177;
   border-radius: 12% 12% 18% 18% / 4% 4% 6.5% 6.5%;
@@ -24,7 +24,7 @@ html[data-skin="skeuomorphic"] body {
     0 2px 5px #17110f99;
 }
 
-[data-skin="skeuomorphic"] .calculator::before {
+.calculator::before {
   position: absolute;
   inset: clamp(3px, 1.25cqw, 7px);
   border: 1px solid #dcc1a331;
@@ -34,7 +34,7 @@ html[data-skin="skeuomorphic"] body {
   content: "";
 }
 
-[data-skin="skeuomorphic"] .calculator-bezel {
+.calculator-bezel {
   border-color: #100e0d;
   border-radius: 5% 5% 8% 8% / 5% 5% 13% 13%;
   background:
@@ -46,16 +46,16 @@ html[data-skin="skeuomorphic"] body {
     0 3px 0 #91806f42;
 }
 
-[data-skin="skeuomorphic"] .calculator-display {
+.calculator-display {
   outline: 1px solid #191711;
   box-shadow: 0 1px #dfcfa45e, 0 -1px #050504ad;
 }
 
-[data-skin="skeuomorphic"] .calculator-brand {
+.calculator-brand {
   text-shadow: 0 1px 1px #110e0d;
 }
 
-[data-skin="skeuomorphic"] .calculator-badge {
+.calculator-badge {
   border-color: #c9c4bb;
   border-radius: clamp(3px, 1.25cqw, 7px);
   background:
@@ -65,7 +65,7 @@ html[data-skin="skeuomorphic"] body {
   text-shadow: 0 1px #fff9ea;
 }
 
-[data-skin="skeuomorphic"] .calc-key {
+.calc-key {
   --face-top: #6b6667;
   --face: #4c484a;
   --edge: #171413;
@@ -74,43 +74,43 @@ html[data-skin="skeuomorphic"] body {
   --key-shadow: #14101291;
 }
 
-[data-skin="skeuomorphic"] .calc-key--soft {
+.calc-key--soft {
   --face-top: #b4afb3;
   --face: #88818a;
   --ink: #292328;
   --key-glint: #fff7ee7a;
 }
 
-[data-skin="skeuomorphic"] .calc-key--number,
-[data-skin="skeuomorphic"] .key-row:nth-last-child(-n+4) .calc-key--operator,
-[data-skin="skeuomorphic"] .calc-key--on,
-[data-skin="skeuomorphic"] .calc-key--enter {
+.calc-key--number,
+.key-row:nth-last-child(-n+4) .calc-key--operator,
+.calc-key--on,
+.calc-key--enter {
   --face-top: #514b4d;
   --face: #292628;
 }
 
-[data-skin="skeuomorphic"] .calc-key--alpha {
+.calc-key--alpha {
   --face-top: #ffe291;
   --face: #e4ad42;
   --key-glint: #fff2bd92;
   --key-rim: #f7ce78;
 }
 
-[data-skin="skeuomorphic"] .calc-key--shift-left {
+.calc-key--shift-left {
   --face-top: #fbf9f7;
   --face: #ded9dc;
   --key-glint: #ffffffd4;
   --key-rim: #e6dfe5;
 }
 
-[data-skin="skeuomorphic"] .calc-key--shift-right {
+.calc-key--shift-right {
   --face-top: #ff9d78;
   --face: #e36a48;
   --key-glint: #ffded48a;
   --key-rim: #ffae87;
 }
 
-[data-skin="skeuomorphic"] .key-face {
+.key-face {
   border-radius: 12% 12% 18% 18% / 17% 17% 22% 22%;
   border-color: var(--key-rim);
   background:
@@ -126,11 +126,11 @@ html[data-skin="skeuomorphic"] body {
   text-shadow: 0 1px 1px #0b080999;
 }
 
-[data-skin="skeuomorphic"] :is(.calc-key--soft, .calc-key--alpha, .calc-key--shift-left, .calc-key--shift-right) .key-face {
+:is(.calc-key--soft, .calc-key--alpha, .calc-key--shift-left, .calc-key--shift-right) .key-face {
   text-shadow: 0 1px #fff2dd68;
 }
 
-[data-skin="skeuomorphic"] .dpad .key-face {
+.dpad .key-face {
   --ink: #49454a;
   border-radius: 50%;
   border-color: #d1c6bb;
@@ -145,12 +145,12 @@ html[data-skin="skeuomorphic"] body {
     1px 3px 3px #110c0b;
 }
 
-[data-skin="skeuomorphic"] .dpad .key-direction-arrow {
+.dpad .key-direction-arrow {
   filter: drop-shadow(0 1px #f9eee2);
 }
 
-[data-skin="skeuomorphic"] .calc-key[data-contact] .key-face,
-[data-skin="skeuomorphic"] .calc-key[data-native] .key-face {
+.calc-key[data-contact] .key-face,
+.calc-key[data-native] .key-face {
   box-shadow: inset 0 1px 3px #211b1988, 0 0 0 2px #201b19, 0 1px 0 2px #100e0e;
   filter: brightness(1.2);
 }

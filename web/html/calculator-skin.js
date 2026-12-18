@@ -1,33 +1,6 @@
 (() => {
   'use strict';
 
-  const skinPicker = document.querySelector('.skin-picker');
-  const skinLinks = skinPicker.querySelectorAll('[data-skin-choice]');
-
-  function showSelectedSkin() {
-    const url = new URL(location.href);
-    const selected = url.searchParams.get('skin') === 'skeuomorphic' ? 'skeuomorphic' : 'classic';
-    document.documentElement.dataset.skin = selected;
-    for (const link of skinLinks) {
-      const linkUrl = new URL(url);
-      linkUrl.searchParams.set('skin', link.dataset.skinChoice);
-      link.href = linkUrl.href;
-      if (link.dataset.skinChoice === selected) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
-  }
-
-  skinPicker.addEventListener('click', event => {
-    const link = event.target.closest('[data-skin-choice]');
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (link.getAttribute('aria-current') === 'true') return;
-    history.pushState(null, '', link.href);
-    showSelectedSkin();
-  });
-  window.addEventListener('popstate', showSelectedSkin);
-  showSelectedSkin();
-
   const keypad = document.getElementById('calculatorKeys');
   const screen = document.getElementById('screenKeys');
 
