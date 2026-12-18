@@ -111,13 +111,13 @@
       letter.textContent = alpha;
       face.append(letter);
     }
+    key.append(face);
     if (variant === 'on') {
       const cancel = document.createElement('small');
       cancel.className = 'key-cancel';
       cancel.textContent = 'CANCEL';
-      face.append(cancel);
+      key.append(cancel);
     }
-    key.append(face);
     return key;
   }
 

@@ -257,7 +257,7 @@
   }
   
 </style>
-<link rel="stylesheet" href="calculator-skin.css?v=2">
+<link rel="stylesheet" href="calculator-skin.css?v=3">
 </head>
 <body>
   
@@ -268,11 +268,14 @@
   </div>
   
   <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
-    <header class="calculator-brand">
-      <span class="calculator-model">HP 50g</span>
-      <span class="calculator-kind">Graphing calculator</span>
-    </header>
     <div class="calculator-bezel">
+      <header class="calculator-brand">
+        <span class="calculator-wordmark">
+          <span class="calculator-model">HP 50g</span>
+          <span class="calculator-kind">Graphing Calculator</span>
+        </span>
+        <span class="calculator-badge" aria-hidden="true">hp</span>
+      </header>
       <div class="calculator-display">
         <canvas id="canvas" width="538" height="1137" role="img"
           aria-label="Calculator display" data-dom-keyboard></canvas>
@@ -884,7 +887,7 @@
       };
     })();
   </script>
-  <script src="calculator-skin.js?v=2"></script>
+  <script src="calculator-skin.js?v=3"></script>
   <script src="emu48.js?v=hp-skin-v1"></script>
 </body>
 </html>
