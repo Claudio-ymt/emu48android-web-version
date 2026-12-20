@@ -47,6 +47,9 @@
   var persistQueue = Promise.resolve();
   var persistStarted = false;
   var persistenceReady = false;
+  var autosaveTimer;
+  var lastInteraction = -Infinity;
+  const autosaveQuietTime = 400;
 
   function syncPersistentState(reason) {
     persistQueue = persistQueue.then(function() {
@@ -65,6 +68,21 @@
     });
 
     return persistQueue;
+  }
+
+  function noteInteraction() {
+    lastInteraction = performance.now();
+  }
+
+  function scheduleAutosave(reason) {
+    clearTimeout(autosaveTimer);
+    const lastInput = Math.max(lastInteraction, Module.lastKeyActivity ?? -Infinity);
+    const remaining = autosaveQuietTime - (performance.now() - lastInput);
+    if (remaining > 0) {
+      autosaveTimer = setTimeout(scheduleAutosave, Math.ceil(remaining), reason);
+      return;
+    }
+    syncPersistentState(reason);
   }
 
   var importButton = document.getElementById('importHpButton');
@@ -254,11 +272,15 @@
     if (persistStarted) return;
     persistStarted = true;
 
-    setTimeout(function() { syncPersistentState('startup'); }, 5000);
-    setInterval(function() { syncPersistentState('interval'); }, 15000);
+    setTimeout(scheduleAutosave, 5000, 'startup');
+    setInterval(scheduleAutosave, 15000, 'interval');
+    window.addEventListener('scroll', noteInteraction, { passive: true });
+    window.addEventListener('pointerdown', noteInteraction, { passive: true });
+    window.addEventListener('keydown', noteInteraction, { passive: true });
 
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'hidden') {
+        clearTimeout(autosaveTimer);
         syncPersistentState('hidden');
       }
     });
@@ -267,7 +289,7 @@
     });
   };
 
-  const assetVersion = 'emu50g-input-v1';
+  const assetVersion = 'emu50g-scroll-v1';
   const assetUrl = name => '/' + name + '?v=' + assetVersion;
 
   function showLoadError() {

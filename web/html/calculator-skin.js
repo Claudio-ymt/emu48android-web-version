@@ -231,6 +231,7 @@
   const physicalKeys = new Map();
   const pendingShifts = new Set();
   const pulseQueue = [];
+  const tapFeedback = new Map();
   let pulseActive = false;
   let pulseTimer;
   let lastRelease;
@@ -260,6 +261,7 @@
     if (!emulatorReady()) return false;
     const count = nativeKeys.get(code) || 0;
     if (count === 0) {
+      Module.lastKeyActivity = performance.now();
       Module._web_key_down(code);
       displayNative(code, true);
       if (!recordedUse) {
@@ -277,6 +279,7 @@
       nativeKeys.set(code, count - 1);
     } else if (count === 1) {
       nativeKeys.delete(code);
+      Module.lastKeyActivity = performance.now();
       Module._web_key_up(code);
       displayNative(code, false);
     }
@@ -322,6 +325,15 @@
   }
 
   function tap(key) {
+    // A quick tap can wait behind earlier input. Acknowledge it immediately.
+    if (pulseActive) {
+      key.setAttribute('data-tap', '');
+      clearTimeout(tapFeedback.get(key));
+      tapFeedback.set(key, setTimeout(() => {
+        key.removeAttribute('data-tap');
+        tapFeedback.delete(key);
+      }, 95));
+    }
     queuePress(Number(key.dataset.key), true, key);
   }
 
@@ -332,22 +344,38 @@
     clearTimeout(press.timer);
     press.key.removeAttribute('data-contact');
     if (press.held) keyUp(press.code);
-    else if (!canceled) tap(press.key);
+    else if (!canceled) {
+      forwardPendingShifts();
+      tap(press.key);
+    }
   }
 
   calculator.addEventListener('pointerdown', event => {
     const key = event.target.closest('button[data-key]');
     if (!key || event.button !== 0 || !emulatorReady()) return;
-    forwardPendingShifts();
-    // Keep mouse clicks from moving focus off the calculator's keyboard input.
-    if (event.pointerType === 'mouse') event.preventDefault();
-    key.setPointerCapture(event.pointerId);
-    key.setAttribute('data-contact', '');
+    const touch = event.pointerType === 'touch';
+    // Touch already has implicit capture and may turn into a native scroll.
+    // Wait for a tap or hold before changing the appearance of the key.
+    if (!touch) {
+      key.setPointerCapture(event.pointerId);
+      key.setAttribute('data-contact', '');
+    }
     const press = {
       key, code: Number(key.dataset.key), x: event.clientX, y: event.clientY, held: false
     };
     pointers.set(event.pointerId, press);
-    press.timer = setTimeout(() => { press.held = keyDown(press.code); }, holdDelay);
+    press.timer = setTimeout(() => {
+      forwardPendingShifts();
+      press.held = keyDown(press.code);
+      if (touch && press.held) key.setAttribute('data-contact', '');
+    }, holdDelay);
+  }, { passive: true });
+
+  // Keep clicking a calculator key from taking focus off physical key entry.
+  calculator.addEventListener('mousedown', event => {
+    if (event.button === 0 && event.target.closest('button[data-key]') && emulatorReady()) {
+      event.preventDefault();
+    }
   });
 
   calculator.addEventListener('pointermove', event => {
@@ -355,10 +383,10 @@
     if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > swipeDistance) {
       stopContact(event, true);
     }
-  });
-  calculator.addEventListener('pointerup', event => stopContact(event, false));
-  calculator.addEventListener('pointercancel', event => stopContact(event, true));
-  calculator.addEventListener('lostpointercapture', event => stopContact(event, true));
+  }, { passive: true });
+  calculator.addEventListener('pointerup', event => stopContact(event, false), { passive: true });
+  calculator.addEventListener('pointercancel', event => stopContact(event, true), { passive: true });
+  calculator.addEventListener('lostpointercapture', event => stopContact(event, true), { passive: true });
 
   calculator.addEventListener('click', event => {
     const key = event.target.closest('button[data-key]');
@@ -372,6 +400,11 @@
     pulseQueue.length = 0;
     pulseActive = false;
     lastRelease = undefined;
+    for (const [key, timer] of tapFeedback) {
+      clearTimeout(timer);
+      key.removeAttribute('data-tap');
+    }
+    tapFeedback.clear();
     for (const press of pointers.values()) clearTimeout(press.timer);
     pointers.clear();
     physicalKeys.clear();
