@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reproduzir cálculos na HP 50g | emu50g</title>
+  <meta name="description" content="Veja passo a passo como fazer contas, operações com números complexos e fasores na HP 50g online. Compartilhe o link para repetir o cálculo no emulador.">
+  <link rel="canonical" href="https://emu50g.com/reproduzir/">
+  <link rel="icon" href="/favicon.ico?v=hp-metal">
+  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/calculator-skin.css?v=13">
+  <link rel="stylesheet" href="/calculator-skeuomorphic.css?v=5">
+  <link rel="stylesheet" href="/replay.css?v=1">
+  <script defer src="/calculator-skin.js?v=13"></script>
+  <script defer src="/emulator-runtime.js?v=1"></script>
+  <script defer src="/replay.js?v=1"></script>
+</head>
+<body class="replay-page">
+  <div class="loader" id="loader" role="status">
+    <div class="loader-spinner" aria-hidden="true"></div>
+    <div class="loader-text">Carregando a HP 50g…</div>
+    <div class="loader-subtext">A primeira visita pode levar alguns segundos</div>
+  </div>
+
+  <main class="replay">
+    <header class="replay-header">
+      <a href="/pt-br/">‹ Calculadora HP 50g</a>
+      <h1>Reproduzir um cálculo</h1>
+      <p>Acompanhe as teclas no emulador. A demonstração começa com a pilha vazia.</p>
+    </header>
+
+    <details class="replay-editor" id="replayEditor">
+      <summary>Escolher outra operação</summary>
+      <nav class="site-links" aria-label="Exemplos">
+        <a href="/reproduzir/?v=1&amp;kind=real&amp;op=add&amp;a=12&amp;b=7">Conta básica</a>
+        <a href="/reproduzir/?v=1&amp;kind=complex&amp;op=mul&amp;a=2&amp;ai=3&amp;b=4&amp;bi=-1">Complexos</a>
+        <a href="/reproduzir/?v=1&amp;kind=phasor&amp;op=add&amp;a=10&amp;ai=30&amp;b=10&amp;bi=-30">Fasores</a>
+      </nav>
+      <form id="replayForm">
+        <div class="replay-fields">
+          <label>Tipo <select name="kind"><option value="real">Reais</option><option value="complex">Complexos</option><option value="phasor">Fasores</option></select></label>
+          <label>Operação <select name="op"><option value="add">Somar</option><option value="sub">Subtrair</option><option value="mul">Multiplicar</option><option value="div">Dividir</option></select></label>
+          <fieldset>
+            <legend>Primeiro valor</legend>
+            <label><span id="firstLabel">Número</span><input name="a" inputmode="decimal" value="12" maxlength="16" required></label>
+            <label data-secondary hidden><span id="firstSecondaryLabel">Parte imaginária</span><input name="ai" inputmode="decimal" value="0" maxlength="16"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Segundo valor</legend>
+            <label><span id="secondLabel">Número</span><input name="b" inputmode="decimal" value="7" maxlength="16" required></label>
+            <label data-secondary hidden><span id="secondSecondaryLabel">Parte imaginária</span><input name="bi" inputmode="decimal" value="0" maxlength="16"></label>
+          </fieldset>
+        </div>
+        <button type="submit">Preparar cálculo</button>
+      </form>
+    </details>
+
+    <p id="replayError" role="alert" hidden></p>
+    <div class="replay-layout">
+      <div class="calculator" aria-label="Calculadora HP 50g da demonstração" data-guided>
+        <div class="calculator-bezel">
+          <header class="calculator-brand">
+            <span class="calculator-wordmark"><span class="calculator-model">HP 50g</span><span class="calculator-kind">Graphing Calculator</span></span>
+            <img class="calculator-badge" src="/favicon.svg?v=hp-metal" alt="">
+          </header>
+          <div class="calculator-display">
+            <canvas id="canvas" width="538" height="1137" role="img" aria-label="LCD da HP 50g" data-dom-keyboard data-lcd-viewport="65 103 401 263"></canvas>
+            <div class="screen-keys" id="screenKeys"></div>
+          </div>
+        </div>
+        <details class="replay-keypad" id="replayKeypad">
+          <summary>Ver teclado</summary>
+          <div class="calculator-keyboard" aria-label="Teclas da HP 50g" id="calculatorKeys"></div>
+        </details>
+      </div>
+
+      <section class="replay-controls" aria-label="Controles da demonstração">
+        <h2 id="replayExpression"></h2>
+        <p id="replayStatus" role="status">Aguardando o emulador.</p>
+        <div class="replay-actions">
+          <button type="button" id="replayRun" disabled>Executar tudo</button>
+          <button type="button" id="replayNext" disabled>Próximo passo</button>
+          <button type="button" id="replayReset" hidden>Recomeçar</button>
+          <button type="button" id="replayCopy" disabled>Copiar link</button>
+        </div>
+        <label id="replayShare" hidden>Link da demonstração <input readonly></label>
+        <ol id="replaySteps"></ol>
+      </section>
+    </div>
+    <noscript>Ative o JavaScript para abrir o emulador e reproduzir o cálculo.</noscript>
+  </main>
+</body>
+</html>

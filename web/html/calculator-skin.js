@@ -3,6 +3,8 @@
 
   const keypad = document.getElementById('calculatorKeys');
   const screen = document.getElementById('screenKeys');
+  const calculator = keypad.closest('.calculator');
+  const guided = calculator.hasAttribute('data-guided');
   const portuguese = document.documentElement.lang === 'pt-BR';
   const portugueseKeyNames = {
     Store: 'Armazenar', Up: 'Para cima', Left: 'Para a esquerda',
@@ -141,6 +143,7 @@
   function keyButton([code, label, left, right, alpha, variant, accessibleName]) {
     const key = document.createElement('button');
     key.type = 'button';
+    key.disabled = guided;
     key.className = 'calc-key';
     if (variant) key.classList.add('calc-key--' + variant);
     const shift = variant === 'shift-left' || variant === 'shift-right';
@@ -219,13 +222,13 @@
   for (const [code, label] of functions) {
     const key = document.createElement('button');
     key.type = 'button';
+    key.disabled = guided;
     key.tabIndex = -1;
     key.dataset.key = code;
     key.setAttribute('aria-label', (portuguese ? 'Menu da tela ' : 'Display ') + label);
     screen.append(key);
   }
 
-  const calculator = keypad.closest('.calculator');
   const nativeKeys = new Map();
   const pointers = new Map();
   const physicalKeys = new Map();
@@ -302,7 +305,7 @@
     }
     pulseQueue.shift();
     const { code, key } = press;
-    let duration = key ? minPress : physicalMinPress;
+    let duration = key && !guided ? minPress : physicalMinPress;
     if (sinceRelease < repeatGap + releaseGap) duration = Math.max(duration, repeatPress);
     const pressed = keyDown(code);
     key?.toggleAttribute('data-native', pressed);
@@ -311,17 +314,34 @@
         if (pressed) keyUp(code);
         lastRelease = { code, time: performance.now() };
         if (key && (!nativeKeys.has(code) || !keypad.contains(key))) key.removeAttribute('data-native');
-        pulseTimer = setTimeout(playPulse, releaseGap);
+        pulseTimer = setTimeout(() => {
+          press.onRelease?.(pressed);
+          playPulse();
+        }, guided ? 110 : releaseGap);
       };
       if (press.released) press.finish();
     }, duration);
   }
 
-  function queuePress(code, released, key) {
-    const press = { code, key, released };
+  function queuePress(code, released, key, onRelease) {
+    const press = { code, key, released, onRelease };
     pulseQueue.push(press);
     if (!pulseActive) playPulse();
     return press;
+  }
+
+  if (guided) {
+    window.emu50gReplayKey = code => new Promise((resolve, reject) => {
+      const key = Number.isInteger(code) && keypad.querySelector(`[data-key="${code}"]`);
+      if (!key || !emulatorReady()) {
+        reject(new Error('Replay key unavailable'));
+        return;
+      }
+      queuePress(code, true, key, pressed => {
+        if (pressed) resolve();
+        else reject(new Error('Replay key was not pressed'));
+      });
+    });
   }
 
   function tap(key) {
@@ -351,6 +371,7 @@
   }
 
   calculator.addEventListener('pointerdown', event => {
+    if (guided) return;
     const key = event.target.closest('button[data-key]');
     if (!key || event.button !== 0 || !emulatorReady()) return;
     const touch = event.pointerType === 'touch';
@@ -396,6 +417,7 @@
   });
 
   function releaseAllKeys() {
+    if (guided) return;
     clearTimeout(pulseTimer);
     pulseQueue.length = 0;
     pulseActive = false;
@@ -479,6 +501,7 @@
   }
 
   document.addEventListener('keydown', event => {
+    if (guided) return;
     if (!emulatorReady() || event.defaultPrevented) return;
     const interactive = event.target.closest?.('a, button, input, select, summary, textarea, [contenteditable]');
     if (interactive && !calculator.contains(interactive)) return;

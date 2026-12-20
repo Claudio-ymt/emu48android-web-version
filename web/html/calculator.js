@@ -289,27 +289,9 @@
     });
   };
 
-  const assetVersion = 'emu50g-scroll-v1';
-  const assetUrl = name => '/' + name + '?v=' + assetVersion;
-
-  function showLoadError() {
-    const loader = document.getElementById('loader');
-    if (!loader) return;
-    loader.querySelector('.loader-spinner').hidden = true;
-    loader.querySelector('.loader-text').textContent = messages.loadFailed;
-    loader.querySelector('.loader-subtext').hidden = true;
-  }
-
-  var Module = window.Module = {
-    locateFile: function(path, prefix) {
-      if (path === 'emu48.data' || path === 'emu48.wasm') {
-        return assetUrl(path);
-      }
-      return prefix + path;
-    },
-    canvas: document.getElementById('canvas'),
-    onAbort: showLoadError,
-    preRun: [function(module) {
+  const Module = window.emu50gBoot({
+    loadError: messages.loadFailed,
+    preRun(module) {
       var fs = module.FS || Module.FS;
       var idbfs = module.IDBFS || Module.IDBFS;
 
@@ -331,59 +313,11 @@
         console.error('IDBFS mount failed:', e);
         module.removeRunDependency('idbfs');
       }
-    }],
-    onRuntimeInitialized: function() {
-      var loader = document.getElementById('loader');
-      if (loader) {
-        loader.classList.add('hidden');
-        setTimeout(function() { loader.remove(); }, 500);
-      }
+    },
+    onReady() {
       importButton.disabled = typeof Module._web_import_object !== 'function';
       if (persistenceReady) renderSavedHpFiles();
       window.emu50gStartPersistence();
     }
-  };
-
-  async function preloadWasm() {
-    try {
-      const response = await fetch(assetUrl('emu48.wasm'));
-      if (response.ok) Module.wasmBinary = await response.arrayBuffer();
-    } catch (err) {
-      // Let Emscripten retry the WASM request during startup.
-      console.warn('Could not preload the emulator:', err);
-    }
-  }
-
-  async function startEmulator() {
-    if (typeof DecompressionStream === 'function') {
-      // Download the other two assets in parallel while unpacking the data file.
-      const wasm = preloadWasm();
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'script';
-      link.href = assetUrl('emu48.js');
-      document.head.append(link);
-      try {
-        const response = await fetch(assetUrl('emu48.data.gz'));
-        if (!response.ok || !response.body) throw new Error('Compressed package unavailable');
-        const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-        let data = await new Response(stream).arrayBuffer();
-        Module.getPreloadedPackage = (_name, expectedSize) => {
-          const packageData = data;
-          data = null;
-          return packageData?.byteLength === expectedSize ? packageData : null;
-        };
-      } catch (err) {
-        // Emscripten will fetch the uncompressed data file itself.
-        console.warn('Using the uncompressed emulator package:', err);
-      }
-      await wasm;
-    }
-    const script = document.createElement('script');
-    script.src = assetUrl('emu48.js');
-    script.onerror = showLoadError;
-    document.head.append(script);
-  }
-
-  startEmulator();
+  });
 })();
