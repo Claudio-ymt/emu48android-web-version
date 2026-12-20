@@ -322,20 +322,25 @@
     }
   };
 
-  function preload(name, type) {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = type;
-    link.href = assetUrl(name);
-    if (type === 'fetch') link.crossOrigin = 'anonymous';
-    document.head.append(link);
+  async function preloadWasm() {
+    try {
+      const response = await fetch(assetUrl('emu48.wasm'));
+      if (response.ok) Module.wasmBinary = await response.arrayBuffer();
+    } catch (err) {
+      // Let Emscripten retry the WASM request during startup.
+      console.warn('Could not preload the emulator:', err);
+    }
   }
 
   async function startEmulator() {
     if (typeof DecompressionStream === 'function') {
       // Download the other two assets in parallel while unpacking the data file.
-      preload('emu48.wasm', 'fetch');
-      preload('emu48.js', 'script');
+      const wasm = preloadWasm();
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'script';
+      link.href = assetUrl('emu48.js');
+      document.head.append(link);
       try {
         const response = await fetch(assetUrl('emu48.data.gz'));
         if (!response.ok || !response.body) throw new Error('Compressed package unavailable');
@@ -350,6 +355,7 @@
         // Emscripten will fetch the uncompressed data file itself.
         console.warn('Using the uncompressed emulator package:', err);
       }
+      await wasm;
     }
     const script = document.createElement('script');
     script.src = assetUrl('emu48.js');
