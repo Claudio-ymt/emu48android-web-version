@@ -5,23 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C690G5Z4SC"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-C690G5Z4SC');
-  </script>
-
-  <!-- Primary Meta Tags -->
-
-  <title>emu50g</title>
-  <meta name="title" content="emu50g">
-  <meta name="description" content="Use an HP 50g in your browser. Plot graphs, do symbolic math, and import HP programs, libraries, and data.">
+  <title>HP 50g Online Calculator | emu50g</title>
+  <meta name="description" content="Use the HP 50g in your browser. Run RPN calculations, plot graphs, and import HP files.">
   <meta name="author" content="Claudio_ymt">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://emu50g.com/">
+  <link rel="alternate" hreflang="en" href="https://emu50g.com/">
+  <link rel="alternate" hreflang="pt-BR" href="https://emu50g.com/pt-br/">
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=hp-metal">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=hp-metal">
@@ -34,8 +24,8 @@
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://emu50g.com/">
-  <meta property="og:title" content="emu50g - HP 50g Calculator Emulator">
-  <meta property="og:description" content="Use an HP 50g in your browser. Plot graphs, do symbolic math, and import HP programs, libraries, and data.">
+  <meta property="og:title" content="HP 50g Online Calculator | emu50g">
+  <meta property="og:description" content="Use the HP 50g in your browser. Run RPN calculations, plot graphs, and import HP files.">
   <meta property="og:site_name" content="emu50g">
   <meta property="og:image" content="https://emu50g.com/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -44,11 +34,11 @@
 
   <!-- Twitter -->
 
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://emu50g.com/">
-  <meta property="twitter:title" content="emu50g - HP 50g Calculator Emulator">
-  <meta property="twitter:description" content="Use an HP 50g in your browser. Plot graphs, do symbolic math, and import HP programs, libraries, and data.">
-  <meta property="twitter:image" content="https://emu50g.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://emu50g.com/">
+  <meta name="twitter:title" content="HP 50g Online Calculator | emu50g">
+  <meta name="twitter:description" content="Use the HP 50g in your browser. Run RPN calculations, plot graphs, and import HP files.">
+  <meta name="twitter:image" content="https://emu50g.com/og-image.png">
 
   <!-- Schema.org structured data -->
 
@@ -58,7 +48,7 @@
     "@type": "WebApplication",
     "name": "emu50g",
     "url": "https://emu50g.com/",
-    "description": "Use an HP 50g in your browser. Plot graphs, do symbolic math, and import HP programs, libraries, and data.",
+    "description": "Use the HP 50g in your browser. Run RPN calculations, plot graphs, and import HP files.",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any (web browser)",
     "offers": {
@@ -68,164 +58,21 @@
     }
   }
   </script>
-  <style>
-  * { box-sizing: border-box; }
-  
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: #1a2230;
-    color: #eee;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-  
-  body {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-  
-  .info {
-    padding: 16px 20px;
-    max-width: 600px;
-    margin: 0 auto;
-    line-height: 1.5;
-    color: #888;
-    font-size: 0.8em;
-  }
-  
-  .info h1 {
-    font-size: 1.1em;
-    margin-top: 0;
-    margin-bottom: 12px;
-    color: #aaa;
-    font-weight: 500;
-  }
-  
-  .info p {
-    margin: 4px 0;
-  }
-  
-  .info a {
-    color: #6af;
-    text-decoration: none;
-  }
-  
-  .info a:hover {
-    text-decoration: underline;
-  }
-  .info h2 {
-    font-size: 0.95em;
-    color: #aaa;
-    margin-top: 16px;
-    margin-bottom: 6px;
-    font-weight: 500;
-  }
-  .info details {
-    margin-top: 10px;
-    border-top: 1px solid #2a2a2a;
-    padding-top: 8px;
-  }
-  .info details summary {
-    cursor: pointer;
-    color: #aaa;
-    font-size: 0.9em;
-    padding: 4px 0;
-    list-style: none;
-    user-select: none;
-  }
-  .info details summary::-webkit-details-marker {
-    display: none;
-  }
-  .info details summary::before {
-    content: "+ ";
-    color: #6af;
-  }
-  .info details[open] summary::before {
-    content: "- ";
-  }
-  .info details p {
-    margin: 6px 0;
-    font-size: 0.95em;
-  }
-  
-  /* Ad slot inline - entre calculadora e info */
-  .ad-inline {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 16px auto;
-    padding: 0 16px;
-    min-height: 90px;
-    max-width: 728px;
-  }
-  
-  .ad-inline:empty::before {
-    content: "";
-    display: block;
-    width: 100%;
-    height: 90px;
-    border: 1px dashed #2a2a2a;
-    border-radius: 4px;
-  }
-  
-  /* Tela de loading */
-  .loader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: #1a2230;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    transition: opacity 0.4s ease;
-  }
-  
-  .loader.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-  
-  .loader-spinner {
-    width: 48px;
-    height: 48px;
-    border: 4px solid #333;
-    border-top-color: #6af;
-    border-radius: 50%;
-    animation: spin 0.9s linear infinite;
-    margin-bottom: 20px;
-  }
-  
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  
-  .loader-text {
-    color: #ccc;
-    font-size: 0.95em;
-    margin-bottom: 6px;
-  }
-  
-  .loader-subtext {
-    color: #777;
-    font-size: 0.8em;
-  }
-  
-</style>
-<link rel="stylesheet" href="calculator-skin.css?v=11">
-<link rel="stylesheet" href="calculator-skeuomorphic.css?v=4">
+  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/calculator-skin.css?v=12">
+  <link rel="stylesheet" href="/calculator-skeuomorphic.css?v=4">
+  <script defer src="/analytics.js?v=1"></script>
+  <script defer src="/calculator-skin.js?v=9"></script>
+  <script defer src="/calculator.js?v=1"></script>
 </head>
 <body>
-  
+
   <div class="loader" id="loader">
     <div class="loader-spinner"></div>
     <div class="loader-text">Loading calculator...</div>
     <div class="loader-subtext">May take a few seconds on first visit</div>
   </div>
-  
+
   <div class="calculator-workspace">
     <main class="calculator" aria-label="HP 50g calculator" tabindex="-1">
       <div class="calculator-bezel">
@@ -272,27 +119,23 @@
           <dt>Backup or folder</dt><dd>Follow the author’s restore or setup steps.</dd>
         </dl>
         <p><strong>Load file</strong> puts a saved copy back on the stack.</p>
+        <p><a href="/guide/import-hp-files/">Full import guide</a></p>
       </div>
     </section>
   </div>
 
-  <div class="ad-inline" id="adSlot">
-    <!-- AdSense code goes here when ready -->
-  </div>
-
-  <section class="info">
-    <h1>emu50g</h1>
-    <p>Use an <strong>HP 50g</strong> in your browser for calculations, graphs, and symbolic math. Use <strong>MODE</strong> to switch between algebraic and RPN entry.</p>
-    <p>Click or tap the calculator keys, or use your keyboard. On a phone, swipe over the keypad to scroll.</p>
-    <p>Use <strong>Import HP file</strong> in RPN mode to open a program, library, or data file. The <strong>ⓘ</strong> button explains what to do next. Calculator memory and copies of imported files are saved in this browser.</p>
-    <h2>About</h2>
-    <p>Made by Claudio_ymt. Email <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a> for questions or feedback.</p>
-    <p>Based on the open source project <a href="https://github.com/Claudio-ymt/emu48android" target="_blank" rel="noopener">emu48android</a>, distributed under the GPL-2.0 license.</p>
+  <footer class="info">
+    <h1>HP 50g Online</h1>
+    <p>Use the HP 50g in your browser for RPN calculations, graphs, and symbolic math.</p>
+    <nav class="site-links" aria-label="Resources">
+      <a href="/guide/import-hp-files/">Import guide</a>
+      <a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português</a>
+    </nav>
     <details>
       <summary>Privacy Policy</summary>
       <p>This website does not require account creation, registration, or login. No personal data is directly collected by the site owner.</p>
       <p><strong>Cookies and local storage:</strong> the emulator may save calculator state (memory, settings) locally in your browser. This data stays on your device and is never transmitted to the site owner.</p>
-      <p><strong>Analytics:</strong> we use two analytics services. Cloudflare provides basic aggregate traffic statistics without using cookies. Google Analytics (gtag.js) is used to better understand visitor behavior; it sets cookies and may collect data such as approximate location (country/city level), device type, browser, pages visited, time on site, and referral source. This data is processed by Google according to their <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>. You can opt out of Google Analytics tracking by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics Opt-out Browser Add-on</a>.</p>
+      <p><strong>Analytics:</strong> we use two analytics services. Cloudflare provides basic aggregate traffic statistics without using cookies. Google Analytics (gtag.js) is used to better understand visitor behavior; it sets cookies and may collect data such as approximate location (country/city level), device type, browser, pages visited, time on site, and referral source. The site also records whether the calculator was used. This data is processed by Google according to their <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>. You can opt out of Google Analytics tracking by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics Opt-out Browser Add-on</a>.</p>
       <p><strong>Advertising:</strong> this site may display ads served by Google AdSense. Google and its partners may use cookies to serve ads based on prior visits to this and other websites. You can opt out of personalized advertising at <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">google.com/settings/ads</a>.</p>
       <p><strong>Your rights (GDPR / LGPD):</strong> if you are in the European Union or Brazil, you have the right to request access, correction, or deletion of any personal data processed about you. Since we do not directly store identifiable data, most requests should be directed to Google. For any privacy concern regarding this site, contact us at the email below.</p>
       <p>For privacy questions, email <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a>.</p>
@@ -305,308 +148,10 @@
       <p>HP and HP 50g are trademarks of HP Inc. This project is not affiliated with, endorsed by, or sponsored by HP Inc.</p>
     </details>
     <details>
-      <summary>Contact</summary>
-      <p>Send questions, bug reports, or suggestions to <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a>.</p>
+      <summary>About &amp; contact</summary>
+      <p>Made by Claudio_ymt. Send questions and suggestions to <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a>.</p>
       <p>You can also open an issue on the <a href="https://github.com/Claudio-ymt/emu48android/issues" target="_blank" rel="noopener">GitHub repository</a>.</p>
     </details>
-  </section>
-
-  <script>
-    (function() {
-      var persistQueue = Promise.resolve();
-      var persistStarted = false;
-      var persistenceReady = false;
-
-      function syncPersistentState(reason) {
-        persistQueue = persistQueue.then(function() {
-          if (!persistenceReady || Module._persist_state_now() !== 1) return false;
-
-          return new Promise(function(resolve) {
-            Module.FS.syncfs(false, function(err) {
-              if (err) console.error('State sync failed:', err);
-              else console.log('State synced:', reason);
-              resolve(!err);
-            });
-          });
-        }).catch(function(err) {
-          console.error('State save failed:', err);
-          return false;
-        });
-
-        return persistQueue;
-      }
-
-      var importButton = document.getElementById('importHpButton');
-      var importFile = document.getElementById('importHpFile');
-      var importStatus = document.getElementById('importHpStatus');
-      var helpButton = document.getElementById('importHpHelpButton');
-      var importHelp = document.getElementById('importHpHelp');
-      var retryHpFile = document.getElementById('retryHpFile');
-      var pendingHpImport;
-
-      importButton.addEventListener('click', function() {
-        importFile.click();
-      });
-
-      helpButton.addEventListener('click', function() {
-        importHelp.hidden = !importHelp.hidden;
-        helpButton.setAttribute('aria-expanded', String(!importHelp.hidden));
-        if (!importHelp.hidden) importHelp.scrollIntoView({ block: 'nearest' });
-      });
-
-      retryHpFile.addEventListener('click', function() {
-        if (pendingHpImport) importHpObject(pendingHpImport.file, pendingHpImport.remember);
-      });
-
-      var savedHpFiles = document.getElementById('savedHpFiles');
-      var savedHpFile = document.getElementById('savedHpFile');
-      var loadHpFile = document.getElementById('loadHpFile');
-      var savedHpDirectory = '/persist/hp-files';
-
-      function renderSavedHpFiles(selected = savedHpFile.value) {
-        savedHpFile.replaceChildren();
-        if (Module.FS.analyzePath(savedHpDirectory).exists) {
-          Module.FS.readdir(savedHpDirectory).filter(function(name) {
-            return name.startsWith('file-');
-          }).sort().forEach(function(name) {
-            savedHpFile.add(new Option(decodeURIComponent(name.slice(5)), name));
-          });
-        }
-        if (Array.from(savedHpFile.options).some(function(option) { return option.value === selected; })) {
-          savedHpFile.value = selected;
-        }
-        savedHpFiles.hidden = !savedHpFile.options.length;
-      }
-
-      function rememberHpFile(name, bytes) {
-        var fs = Module.FS;
-        if (!fs.analyzePath(savedHpDirectory).exists) fs.mkdir(savedHpDirectory);
-        var label = name;
-        var copy = 1;
-        while (true) {
-          var entry = 'file-' + encodeURIComponent(label);
-          var path = savedHpDirectory + '/' + entry;
-          if (!fs.analyzePath(path).exists) {
-            fs.writeFile(path, bytes);
-            return entry;
-          }
-          var previous = fs.readFile(path);
-          if (previous.length === bytes.length && previous.every(function(value, i) { return value === bytes[i]; })) {
-            return entry;
-          }
-          label = name + ' (' + ++copy + ')';
-        }
-      }
-
-      importFile.addEventListener('change', function() {
-        var file = importFile.files[0];
-        importFile.value = '';
-        if (file) importHpObject(file, true);
-      });
-
-      loadHpFile.addEventListener('click', function() {
-        var option = savedHpFile.selectedOptions[0];
-        if (!option || importButton.disabled) return;
-        try {
-          var bytes = Module.FS.readFile(savedHpDirectory + '/' + option.value);
-          importHpObject(new File([bytes], option.text), false);
-        } catch (err) {
-          console.error('Saved HP file could not be read:', err);
-          importStatus.textContent = 'The saved HP file could not be read.';
-        }
-      });
-
-      function hpObjectNextStep(header) {
-        // HP binary files store the five-nibble RPL type just after the eight-byte header.
-        var type = header[8] | (header[9] << 8) | ((header[10] & 15) << 16);
-        switch (type) {
-          case 0x02d9d: // Program
-          case 0x02dcc: // Code
-            return ' Press EVAL to run it.';
-          case 0x02b40: // Library
-            return ' Follow its README to install it. See ⓘ for the usual steps.';
-          case 0x02b62: // Backup
-          case 0x02a96: // Directory
-            return ' Follow the author’s restore or setup steps.';
-          default:
-            return ' Use it on the stack or save it with STO.';
-        }
-      }
-
-      function setHpImportBusy(busy) {
-        importButton.disabled = busy;
-        loadHpFile.disabled = busy;
-        savedHpFile.disabled = busy;
-        retryHpFile.disabled = busy;
-      }
-
-      async function importHpObject(file, remember) {
-        if (importButton.disabled) return;
-        pendingHpImport = null;
-        retryHpFile.hidden = true;
-
-        var path = '/hp-import';
-        var staged = false;
-        setHpImportBusy(true);
-        importStatus.textContent = 'Importing...';
-        try {
-          var header = new Uint8Array(await file.slice(0, 11).arrayBuffer());
-          var zipRecord = header[2] | (header[3] << 8);
-          if (header[0] === 0x50 && header[1] === 0x4b && [0x0403, 0x0605, 0x0807].includes(zipRecord)) {
-            importStatus.textContent = 'Unzip this archive and import the HP binary file inside.';
-            return;
-          }
-          var signature = String.fromCharCode(...header.subarray(0, 7));
-          if (header.length < 11 || (signature !== 'HPHP48-' && signature !== 'HPHP49-')) {
-            importStatus.textContent = 'Choose a compatible HP 48/49/50g binary file.';
-            return;
-          }
-          if (file.size > 512 * 1024) {
-            importStatus.textContent = 'The file is larger than 512 KB.';
-            return;
-          }
-
-          var bytes = new Uint8Array(await file.arrayBuffer());
-          Module.FS.writeFile(path, bytes);
-          staged = true;
-
-          var result = Module._web_import_object();
-          var deadline = performance.now() + 1500;
-          while (result === 3 && performance.now() < deadline) {
-            await new Promise(function(resolve) { setTimeout(resolve, 50); });
-            result = Module._web_import_object();
-          }
-
-          if (result === 0) {
-            // Pulse the calculator's ON key to refresh the ROM's stack view.
-            var onKey = 27;
-            Module._web_key_down(onKey);
-            await new Promise(function(resolve) { setTimeout(resolve, 200); });
-            Module._web_key_up(onKey);
-            var savedEntry;
-            if (remember && persistenceReady) {
-              try {
-                savedEntry = rememberHpFile(file.name, bytes);
-              } catch (err) {
-                console.error('HP file could not be saved:', err);
-              }
-            }
-            var copied = !remember || Boolean(savedEntry);
-            var saved = await syncPersistentState('HP file import');
-            if (saved && copied) renderSavedHpFiles(savedEntry);
-            importStatus.textContent = file.name + ' is on stack level 1.' + hpObjectNextStep(header) +
-              (saved && copied ? ' File and calculator memory saved in this browser.' :
-                ' The browser could not save ' + (saved ? 'a copy of the file.' : 'the calculator memory.'));
-            document.querySelector('.calculator').focus({ preventScroll: true });
-          } else if (result === 2) {
-            importStatus.textContent = 'The calculator does not have enough free memory for this file.';
-          } else if (result === 3) {
-            importStatus.textContent = 'Wait for the calculator to finish, then try again.';
-          } else if (result === 5) {
-            pendingHpImport = { file: file, remember: remember };
-            retryHpFile.hidden = false;
-            importStatus.textContent = 'On the calculator: MODE → Operating Mode → RPN → OK. Then press Retry import.';
-          } else if (result === 1) {
-            importStatus.textContent = 'This file is not a supported HP binary object. Extract ZIP downloads first.';
-          } else {
-            importStatus.textContent = 'The HP file could not be read.';
-          }
-        } catch (err) {
-          console.error('HP file import failed:', err);
-          importStatus.textContent = 'The HP file could not be read.';
-        } finally {
-          if (staged) Module.FS.unlink(path);
-          setHpImportBusy(false);
-        }
-      }
-
-      window.emu50gStartPersistence = function() {
-        if (persistStarted) return;
-        persistStarted = true;
-
-        setTimeout(function() { syncPersistentState('startup'); }, 5000);
-        setInterval(function() { syncPersistentState('interval'); }, 15000);
-
-        document.addEventListener('visibilitychange', function() {
-          if (document.visibilityState === 'hidden') {
-            syncPersistentState('hidden');
-          }
-        });
-        window.addEventListener('pagehide', function() {
-          syncPersistentState('pagehide');
-        });
-      };
-
-      var assetVersion = 'emu50g-silent-v1';
-
-      var Module = window.Module = {
-        locateFile: function(path, prefix) {
-          if (path === 'emu48.data' || path === 'emu48.wasm') {
-            return path + '?v=' + assetVersion;
-          }
-          return prefix + path;
-        },
-        canvas: document.getElementById('canvas'),
-        preRun: [function(module) {
-          var fs = module.FS || Module.FS;
-          var idbfs = module.IDBFS || Module.IDBFS;
-
-          if (!fs || !idbfs) {
-            console.error('IDBFS is not available; calculator state will not persist.');
-            return;
-          }
-
-          module.addRunDependency('idbfs');
-          try {
-            try { fs.mkdir('/persist'); } catch (e) {}
-            fs.mount(idbfs, {}, '/persist');
-            fs.syncfs(true, function(err) {
-              if (err) console.error('Initial state sync failed:', err);
-              persistenceReady = !err;
-              module.removeRunDependency('idbfs');
-            });
-          } catch (e) {
-            console.error('IDBFS mount failed:', e);
-            module.removeRunDependency('idbfs');
-          }
-        }],
-        onRuntimeInitialized: function() {
-          // Emulador pronto   esconde o loader
-          var loader = document.getElementById('loader');
-          if (loader) {
-            loader.classList.add('hidden');
-            // Remove do DOM depois da anima  o de fade
-            setTimeout(function() { loader.remove(); }, 500);
-          }
-          importButton.disabled = typeof Module._web_import_object !== 'function';
-          if (persistenceReady) renderSavedHpFiles();
-          window.emu50gStartPersistence();
-        }
-      };
-    })();
-  </script>
-  <script src="calculator-skin.js?v=8"></script>
-  <script src="emu48.js?v=emu50g-silent-v1"></script>
+  </footer>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

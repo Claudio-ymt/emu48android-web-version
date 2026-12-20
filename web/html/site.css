@@ -1,0 +1,156 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #1a2230;
+  color: #eee;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.info {
+  padding: 16px 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.5;
+  color: #888;
+  font-size: 0.8em;
+}
+
+.info h1 {
+  font-size: 1.1em;
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #aaa;
+  font-weight: 500;
+}
+
+.info p {
+  margin: 4px 0;
+}
+
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 10px 0;
+}
+
+.info a, .guide a {
+  color: #6af;
+}
+
+.hp-import-help a {
+  color: #c9e2ff;
+}
+
+.guide {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(16px, 5vw, 40px) 20px;
+  line-height: 1.55;
+}
+
+.guide h1 {
+  font-size: clamp(1.55rem, 5vw, 2rem);
+  line-height: 1.25;
+}
+
+.guide h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.guide ol {
+  padding-inline-start: 1.5rem;
+}
+
+.guide li + li, .guide dt {
+  margin-top: 0.5rem;
+}
+
+.guide dt {
+  font-weight: 600;
+}
+
+.guide dd {
+  margin-inline-start: 0;
+}
+.info details {
+  margin-top: 10px;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 8px;
+}
+.info details summary {
+  cursor: pointer;
+  color: #aaa;
+  font-size: 0.9em;
+  padding: 4px 0;
+  list-style: none;
+  user-select: none;
+}
+.info details summary::-webkit-details-marker {
+  display: none;
+}
+.info details summary::before {
+  content: "+ ";
+  color: #6af;
+}
+.info details[open] summary::before {
+  content: "- ";
+}
+.info details p {
+  margin: 6px 0;
+  font-size: 0.95em;
+}
+
+/* Tela de loading */
+.loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #1a2230;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 0.4s ease;
+}
+
+.loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #333;
+  border-top-color: #6af;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loader-text {
+  color: #ccc;
+  font-size: 0.95em;
+  margin-bottom: 6px;
+}
+
+.loader-subtext {
+  color: #777;
+  font-size: 0.8em;
+}

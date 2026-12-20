@@ -3,6 +3,16 @@
 
   const keypad = document.getElementById('calculatorKeys');
   const screen = document.getElementById('screenKeys');
+  const portuguese = document.documentElement.lang === 'pt-BR';
+  const portugueseKeyNames = {
+    Store: 'Armazenar', Up: 'Para cima', Left: 'Para a esquerda',
+    Right: 'Para a direita', Down: 'Para baixo', Quote: 'Aspas',
+    Backspace: 'Apagar', Power: 'Potência', 'Square root': 'Raiz quadrada',
+    'Change sign': 'Trocar sinal', Inverse: 'Inverso', Divide: 'Dividir',
+    Multiply: 'Multiplicar', 'Left shift': 'Shift esquerdo', Subtract: 'Subtrair',
+    'Right shift': 'Shift direito', Add: 'Somar', 'On or cancel': 'Ligar ou cancelar',
+    'Decimal point': 'Ponto decimal', Space: 'Espaço'
+  };
 
   // Virtual keys from keyb4950.kmi, in the physical HP 50g layout.
   const functions = [
@@ -136,7 +146,7 @@
     const shift = variant === 'shift-left' || variant === 'shift-right';
     if (!left && !right && !shift) key.classList.add('calc-key--plain');
     key.dataset.key = code;
-    key.setAttribute('aria-label', accessibleName || label);
+    key.setAttribute('aria-label', (portuguese && portugueseKeyNames[accessibleName]) || accessibleName || label);
 
     if (left || right || shift) {
       const legends = document.createElement('span');
@@ -211,7 +221,7 @@
     key.type = 'button';
     key.tabIndex = -1;
     key.dataset.key = code;
-    key.setAttribute('aria-label', 'Display ' + label);
+    key.setAttribute('aria-label', (portuguese ? 'Menu da tela ' : 'Display ') + label);
     screen.append(key);
   }
 
@@ -223,6 +233,7 @@
   const pulseQueue = [];
   let pulseActive = false;
   let pulseTimer;
+  let recordedUse = false;
 
   // Leave a full ROM scan between pulses so fast repeats register separately.
   const minPress = 120;
@@ -247,6 +258,10 @@
     if (count === 0) {
       Module._web_key_down(code);
       displayNative(code, true);
+      if (!recordedUse) {
+        recordedUse = true;
+        window.gtag?.('event', 'calculator_used');
+      }
     }
     nativeKeys.set(code, count + 1);
     return true;

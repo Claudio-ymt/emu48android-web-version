@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Import HP 50g Programs | emu50g</title>
+  <meta name="description" content="Open HP 50g programs, libraries, and data in emu50g. Set RPN mode, import the HP file, and run it with EVAL.">
+  <link rel="canonical" href="https://emu50g.com/guide/import-hp-files/">
+  <link rel="alternate" hreflang="en" href="https://emu50g.com/guide/import-hp-files/">
+  <link rel="alternate" hreflang="pt-BR" href="https://emu50g.com/pt-br/guia/importar-arquivos-hp/">
+  <link rel="icon" href="/favicon.ico?v=hp-metal">
+  <link rel="stylesheet" href="/site.css?v=1">
+  <script defer src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <main class="guide">
+    <nav class="site-links" aria-label="Navigation">
+      <a href="/">HP 50g Online</a>
+      <a href="/pt-br/guia/importar-arquivos-hp/" lang="pt-BR" hreflang="pt-BR">Português</a>
+    </nav>
+    <h1>How to import HP 50g programs</h1>
+    <ol>
+      <li>Unzip the download and find the HP binary file inside. Check the README for any setup steps or required arguments.</li>
+      <li>On the calculator, open <strong>MODE</strong>, choose <strong>RPN</strong> under <strong>Operating Mode</strong>, and press <strong>OK</strong>.</li>
+      <li>Select <strong>Import HP file</strong> and choose the file. It appears at level 1, the bottom of the stack.</li>
+    </ol>
+    <h2>What to do next</h2>
+    <dl>
+      <dt>Program</dt>
+      <dd>Press <strong>EVAL</strong>. If the program takes arguments, put them on the stack first, then import or load the program on top of them.</dd>
+      <dt>Library</dt>
+      <dd>Use the port listed in its README. For Port 2 (Flash), push <strong>2</strong> onto the stack with <strong>ENTER</strong>, then press <strong>STO</strong>. If instructed, switch the calculator off with the orange shift key and <strong>ON</strong>, then press <strong>ON</strong> again. Look for the library under <strong>LIB</strong> (orange shift, <strong>2</strong>).</dd>
+      <dt>List, matrix, or other data</dt>
+      <dd>Use it on the stack or enter a quoted name like <code>'DATA'</code> and press <strong>STO</strong> to save it.</dd>
+      <dt>Backup or directory</dt>
+      <dd>Follow the author's restore or setup steps. Restoring a backup can replace existing calculator data.</dd>
+    </dl>
+    <h2>Open a file again</h2>
+    <p>Choose the file under <strong>Saved files</strong> and click <strong>Load file</strong>. Files and calculator memory are saved in this browser.</p>
+    <p><a href="/">Open the calculator</a></p>
+  </main>
+</body>
+</html>

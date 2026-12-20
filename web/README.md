@@ -12,8 +12,8 @@ The custom site layout (`index.html` and its embedded CSS/JS) is the original wo
 
 ## Files
 
-- `index.html` — mobile-first calculator page (loader, scroll buttons, ad slot, footer).
-- `emu48.js` / `emu48.wasm` / `emu48.data` — Emscripten build outputs (GPL).
+- `html/index.html` and `html/pt-br/index.html` — English and Brazilian Portuguese calculator pages.
+- `emu48.js` / `emu48.wasm` / `emu48.data` — Emscripten build outputs (GPL). The site prefers the gzipped copy, `emu48.data.gz`.
 - `build.ps1` — build script for regenerating the Emscripten artifacts.
 - `assets/` — location for ROM files (not included, see below).
 
@@ -64,14 +64,14 @@ From the `web/` directory, run:
 .\build.ps1
 ```
 
-This regenerates `emu48.js`, `emu48.wasm`, and `emu48.data`.
+This regenerates `emu48.js`, `emu48.wasm`, `emu48.data`, and `emu48.data.gz` in `dist/`. When publishing a new emulator build, copy all four files together to `html/` and bump `assetVersion` in `html/calculator.js` and the version of that script in both calculator pages. If building with a shell script, use `gzip -n -9 -c emu48.data > emu48.data.gz` in the output directory.
 
 ## Run locally
 
 From the `web/` directory:
 
 ```bash
-python -m http.server 8000
+python -m http.server 8000 --directory html
 ```
 
 Then open the custom site:

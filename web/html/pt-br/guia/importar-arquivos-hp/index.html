@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Como importar programas na HP 50g | emu50g</title>
+  <meta name="description" content="Importe programas, bibliotecas e dados da HP 50g no emu50g. Ative o modo RPN, abra o arquivo HP e rode o programa com EVAL.">
+  <link rel="canonical" href="https://emu50g.com/pt-br/guia/importar-arquivos-hp/">
+  <link rel="alternate" hreflang="pt-BR" href="https://emu50g.com/pt-br/guia/importar-arquivos-hp/">
+  <link rel="alternate" hreflang="en" href="https://emu50g.com/guide/import-hp-files/">
+  <link rel="icon" href="/favicon.ico?v=hp-metal">
+  <link rel="stylesheet" href="/site.css?v=1">
+  <script defer src="/analytics.js?v=1"></script>
+</head>
+<body>
+  <main class="guide">
+    <nav class="site-links" aria-label="Navegação">
+      <a href="/pt-br/">Calculadora HP 50g</a>
+      <a href="/guide/import-hp-files/" lang="en" hreflang="en">English</a>
+    </nav>
+    <h1>Como importar programas na HP 50g</h1>
+    <ol>
+      <li>Descompacte o download e encontre o arquivo binário da HP. Veja no README se o programa precisa de instalação ou argumentos.</li>
+      <li>Na calculadora, abra <strong>MODE</strong>, escolha <strong>RPN</strong> em <strong>Operating Mode</strong> e confirme com <strong>OK</strong>.</li>
+      <li>Clique em <strong>Importar arquivo HP</strong> e escolha o arquivo. Ele aparece no nível 1, na linha de baixo da pilha.</li>
+    </ol>
+    <h2>O que fazer depois</h2>
+    <dl>
+      <dt>Programa</dt>
+      <dd>Pressione <strong>EVAL</strong>. Se o programa precisar de argumentos, coloque-os na pilha primeiro e importe ou carregue o programa por último.</dd>
+      <dt>Biblioteca</dt>
+      <dd>Use a porta indicada no README. Para a porta 2 (Flash), coloque <strong>2</strong> na pilha com <strong>ENTER</strong> e pressione <strong>STO</strong>. Se o autor pedir, desligue com o shift laranja e <strong>ON</strong>, depois pressione <strong>ON</strong> de novo. Procure a biblioteca em <strong>LIB</strong> (shift laranja, <strong>2</strong>).</dd>
+      <dt>Lista, matriz ou outros dados</dt>
+      <dd>Use o objeto na pilha ou digite um nome entre aspas, como <code>'DADOS'</code>, e pressione <strong>STO</strong> para salvar.</dd>
+      <dt>Backup ou pasta</dt>
+      <dd>Siga as instruções de restauração ou instalação do autor. Restaurar um backup pode substituir dados da calculadora.</dd>
+    </dl>
+    <h2>Reabrir um arquivo</h2>
+    <p>Escolha o arquivo em <strong>Arquivos salvos</strong> e clique em <strong>Carregar</strong>. Os arquivos e a memória da calculadora ficam neste navegador.</p>
+    <p><a href="/pt-br/">Abrir a calculadora</a></p>
+  </main>
+</body>
+</html>

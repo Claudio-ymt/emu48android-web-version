@@ -103,7 +103,7 @@ $EmFlags = @(
     "-s", "EXIT_RUNTIME=0",
     "-s", "ASYNCIFY",
     "-s", "FORCE_FILESYSTEM=1",
-    "-s", "EXPORTED_FUNCTIONS=['_main','_persist_state_now','_web_key_down','_web_key_up']",
+    "-s", "EXPORTED_FUNCTIONS=['_main','_persist_state_now','_web_key_down','_web_key_up','_web_import_object']",
     "-s", "EXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','FS_readFile','IDBFS']",
     "-lidbfs.js",
     "--preload-file", "$AssetDir@/assets"
@@ -135,6 +135,25 @@ function Invoke-Build {
     & emcc @args
 
     if ($LASTEXITCODE -eq 0) {
+        $source = [IO.File]::OpenRead((Join-Path (Get-Location) "$OutDir/emu48.data"))
+        try {
+            $destination = [IO.File]::Create((Join-Path (Get-Location) "$OutDir/emu48.data.gz"))
+            try {
+                $compressed = [IO.Compression.GZipStream]::new(
+                    $destination, [IO.Compression.CompressionLevel]::Optimal, $true
+                )
+                try {
+                    $source.CopyTo($compressed)
+                } finally {
+                    $compressed.Dispose()
+                }
+            } finally {
+                $destination.Dispose()
+            }
+        } finally {
+            $source.Dispose()
+        }
+
         Write-Host ""
         Write-Host "Build OK: $output" -ForegroundColor Green
     } else {
