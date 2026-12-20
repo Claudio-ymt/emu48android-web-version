@@ -219,11 +219,14 @@
   const nativeKeys = new Map();
   const pointers = new Map();
   const physicalKeys = new Map();
+  const pendingShifts = new Set();
   const pulseQueue = [];
   let pulseActive = false;
   let pulseTimer;
 
-  const minPress = 90;
+  // Leave a full ROM scan between pulses so fast repeats register separately.
+  const minPress = 120;
+  const releaseGap = 80;
   const holdDelay = 170;
   const swipeDistance = 9;
 
@@ -273,7 +276,7 @@
     pulseTimer = setTimeout(() => {
       if (pressed) keyUp(code);
       if (!nativeKeys.has(code) || !keypad.contains(key)) key.removeAttribute('data-native');
-      pulseTimer = setTimeout(playPulse, 45);
+      pulseTimer = setTimeout(playPulse, releaseGap);
     }, minPress);
   }
 
@@ -295,6 +298,7 @@
   calculator.addEventListener('pointerdown', event => {
     const key = event.target.closest('button[data-key]');
     if (!key || event.button !== 0 || !emulatorReady()) return;
+    forwardPendingShifts();
     // Keep mouse clicks from moving focus off the calculator's keyboard input.
     if (event.pointerType === 'mouse') event.preventDefault();
     key.setPointerCapture(event.pointerId);
@@ -330,6 +334,7 @@
     for (const press of pointers.values()) clearTimeout(press.timer);
     pointers.clear();
     physicalKeys.clear();
+    pendingShifts.clear();
     for (const code of nativeKeys.keys()) Module._web_key_up(code);
     nativeKeys.clear();
     for (const key of calculator.querySelectorAll('[data-native], [data-contact]')) {
@@ -390,20 +395,47 @@
     }
   }
 
+  const shiftedOperators = new Map([['+', 107], ['*', 106], ['-', 109], ['/', 111]]);
+
+  function forwardPendingShifts() {
+    for (const shift of pendingShifts) {
+      if (keyDown(16)) physicalKeys.set(shift, 16);
+    }
+    pendingShifts.clear();
+  }
+
   document.addEventListener('keydown', event => {
     if (!emulatorReady() || event.defaultPrevented) return;
     const interactive = event.target.closest?.('a, button, input, select, summary, textarea, [contenteditable]');
     if (interactive && !calculator.contains(interactive)) return;
+    if (event.code === 'Tab' && event.shiftKey) {
+      pendingShifts.clear();
+      return;
+    }
     if (interactive && ['Tab', 'Enter', 'Space'].includes(event.code)) return;
-    if (event.code === 'Tab' && event.shiftKey) return;
     if (event.altKey || event.metaKey) return;
-    const code = physicalKeyToVirtKey(event);
+    const operator = event.shiftKey && shiftedOperators.get(event.key);
+    const code = operator || physicalKeyToVirtKey(event);
     if (!code) return;
     event.preventDefault();
-    if (!event.repeat && keyDown(code)) physicalKeys.set(event.code, code);
+    if (event.repeat) return;
+    // A physical Shift can produce an operator or act as the HP left Shift.
+    // Wait for the next key (or release) before sending it to the calculator.
+    if (code === 16) {
+      pendingShifts.add(event.code);
+      return;
+    }
+    if (operator) pendingShifts.clear();
+    else forwardPendingShifts();
+    if (keyDown(code)) physicalKeys.set(event.code, code);
   }, true);
 
   document.addEventListener('keyup', event => {
+    if (pendingShifts.delete(event.code)) {
+      event.preventDefault();
+      if (emulatorReady()) tap(keypad.querySelector('button[data-key="16"]'));
+      return;
+    }
     const code = physicalKeys.get(event.code);
     if (code === undefined) return;
     event.preventDefault();

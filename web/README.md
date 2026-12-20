@@ -98,4 +98,4 @@ The generated `.js` and `.wasm` files are build outputs. The corresponding sourc
 
 ## Contact
 
-Made by Claudio_ymt — claudiojrrs@hotmail.com
+Made by Claudio_ymt — silvas.claudio@outlook.com

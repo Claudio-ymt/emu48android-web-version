@@ -642,8 +642,6 @@ static int emulatorStart(const char *kmlPath) {
     nNextState = SM_INVALID;
     hThread    = NULL;
 
-    soundEnabled = soundAvailable = TRUE;
-
     const char *statePath = WEB_DEFAULT_STATE_PATH;
     BOOL loadedPersistentState = FALSE;
     FILE *stateFile = fopen(WEB_PERSISTENT_STATE_PATH, "rb");
@@ -921,24 +919,6 @@ int persist_state_now(void) {
     }
     remove(WEB_TEMP_STATE_PATH);
     return 0;
-}
-
-__attribute__((used, visibility("default")))
-EMSCRIPTEN_KEEPALIVE
-int is_calculator_beep_enabled(void) {
-    BYTE fbeep = 0;
-    if (!bDocumentAvail) return 1;
-    Nread(&fbeep, 0x80F0F, 1);
-    return (fbeep & 0x8) ? 0 : 1;
-}
-
-__attribute__((used, visibility("default")))
-EMSCRIPTEN_KEEPALIVE
-int is_calculator_key_click_enabled(void) {
-    BYTE fkeyclick = 0;
-    if (!bDocumentAvail) return 0;
-    Nread(&fkeyclick, 0x80F0E, 1);
-    return (fkeyclick & 0x1) ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------

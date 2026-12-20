@@ -33,7 +33,7 @@ The custom web layout (`web/index.html`) is original work by Claudio_ymt.
 
 ## Contact
 
-Made by Claudio_ymt — claudiojrrs@hotmail.com
+Made by Claudio_ymt — silvas.claudio@outlook.com
 
 ---
 

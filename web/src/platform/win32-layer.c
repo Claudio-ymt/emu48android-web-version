@@ -2629,14 +2629,6 @@ BOOL EndPaint(HWND hWnd, CONST PAINTSTRUCT *lpPaint) {
 // Window
 
 BOOL WINAPI MessageBeep(UINT uType) {
-#ifdef __EMSCRIPTEN__
-	EM_ASM({
-		var beepEnabled = typeof window.emu50gCalculatorBeepEnabled !== 'function' || window.emu50gCalculatorBeepEnabled();
-		if (beepEnabled && typeof window.emu50gPlayBeep === 'function') {
-			window.emu50gPlayBeep(1200, 90, 64);
-		}
-	});
-#endif
 	return 1;
 }
 

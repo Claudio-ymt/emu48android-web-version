@@ -442,21 +442,7 @@ VOID SoundOut(CHIPSET* w, WORD wOut)
 	DWORD dwCycles,dwDiffSatCycles,dwDiffCycles,dwCpuFreq,dwSamples;
 	BYTE  byWaveLevel;
 #ifdef __EMSCRIPTEN__
-	dwCycles = (DWORD) (w->cycles & 0xFFFFFFFF);
-	dwDiffSatCycles = dwCycles - dwLastCyc;
-	dwLastCyc = dwCycles;
-
-	dwCpuFreq = dwT2Cycles * 16384;
-	if (dwDiffSatCycles > 0)
-	{
-		DWORD dwFrequency = dwCpuFreq / (2 * dwDiffSatCycles);
-		if (dwFrequency < 80 || dwFrequency > 4400) dwFrequency = 880;
-		EM_ASM({
-			if (typeof window.emu50gPlayBeeperPulse === 'function') {
-				window.emu50gPlayBeeperPulse($0, $1);
-			}
-		}, dwFrequency, dwWaveVol);
-	}
+	// The web emulator has no audio output.
 	return;
 #endif
 
@@ -547,14 +533,6 @@ VOID SoundBeep(DWORD dwFrequency, DWORD dwDuration)
 	BYTE  byLevel;
 
 #ifdef __EMSCRIPTEN__
-	if (dwFrequency > 0 && dwDuration > 0)
-	{
-		EM_ASM({
-			if (typeof window.emu50gPlayBeep === 'function') {
-				window.emu50gPlayBeep($0, $1, $2);
-			}
-		}, dwFrequency, dwDuration, dwWaveVol);
-	}
 	return;
 #endif
 
