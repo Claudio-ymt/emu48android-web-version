@@ -267,7 +267,7 @@
     });
   };
 
-  const assetVersion = 'emu50g-seo-v1';
+  const assetVersion = 'emu50g-input-v1';
   const assetUrl = name => '/' + name + '?v=' + assetVersion;
 
   function showLoadError() {

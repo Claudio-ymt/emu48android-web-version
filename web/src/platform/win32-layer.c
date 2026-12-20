@@ -1436,11 +1436,10 @@ BOOL GetWindowPlacement(HWND hWnd, WINDOWPLACEMENT *lpwndpl) {
 
 BOOL SetWindowPlacement(HWND hWnd, CONST WINDOWPLACEMENT *lpwndpl) { return 0; }
 
-extern void draw();
+extern void web_invalidate_screen(void);
 
 BOOL InvalidateRect(HWND hWnd, CONST RECT *lpRect, BOOL bErase) {
-	// Update when switch the screen off
-	draw(); //TODO Need a true WM_PAINT event!
+	web_invalidate_screen();
 	return 0;
 }
 
@@ -2829,7 +2828,7 @@ static void timerThreadStart(LPVOID lpThreadParameter) {
 // ---------------------------------------------------------------------
 // Single-threaded replacement for timerThreadStart. Emscripten + Asyncify
 // has no real pthreads, so timers cannot run on a background thread.
-// Instead we drive them from the CPU yield: web_yield_to_browser() calls
+// Instead we drive them from the CPU yield: web_service_browser() calls
 // this function once per yield, and any timer whose triggerTime has
 // elapsed fires its callback. Periodic timers are rescheduled in place.
 // =====================================================================

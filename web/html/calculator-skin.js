@@ -233,11 +233,13 @@
   const pulseQueue = [];
   let pulseActive = false;
   let pulseTimer;
+  let lastRelease;
   let recordedUse = false;
 
-  // Leave a full ROM scan between pulses so fast repeats register separately.
-  const minPress = 120;
-  const releaseGap = 80;
+  // Leave enough time for the ROM to scan the key and to see its release.
+  const minPress = 115;
+  const releaseGap = 55;
+  const repeatGap = 130;
   const holdDelay = 170;
   const swipeDistance = 9;
 
@@ -279,25 +281,45 @@
   }
 
   function playPulse() {
-    const key = pulseQueue.shift();
-    if (!key) {
+    const press = pulseQueue[0];
+    if (!press) {
       pulseActive = false;
       return;
     }
     pulseActive = true;
-    const code = Number(key.dataset.key);
+    // Releasing and pressing the same matrix contact needs extra time
+    // for the ROM's release debounce. Other keys can follow sooner.
+    if (lastRelease?.code === press.code) {
+      const remaining = repeatGap - (performance.now() - lastRelease.time);
+      if (remaining > 0) {
+        pulseTimer = setTimeout(playPulse, remaining);
+        return;
+      }
+    }
+    pulseQueue.shift();
+    const { code, key } = press;
     const pressed = keyDown(code);
-    key.toggleAttribute('data-native', pressed);
+    key?.toggleAttribute('data-native', pressed);
     pulseTimer = setTimeout(() => {
-      if (pressed) keyUp(code);
-      if (!nativeKeys.has(code) || !keypad.contains(key)) key.removeAttribute('data-native');
-      pulseTimer = setTimeout(playPulse, releaseGap);
+      press.finish = () => {
+        if (pressed) keyUp(code);
+        lastRelease = { code, time: performance.now() };
+        if (key && (!nativeKeys.has(code) || !keypad.contains(key))) key.removeAttribute('data-native');
+        pulseTimer = setTimeout(playPulse, releaseGap);
+      };
+      if (press.released) press.finish();
     }, minPress);
   }
 
-  function tap(key) {
-    pulseQueue.push(key);
+  function queuePress(code, released, key) {
+    const press = { code, key, released };
+    pulseQueue.push(press);
     if (!pulseActive) playPulse();
+    return press;
+  }
+
+  function tap(key) {
+    queuePress(Number(key.dataset.key), true, key);
   }
 
   function stopContact(event, canceled) {
@@ -346,6 +368,7 @@
     clearTimeout(pulseTimer);
     pulseQueue.length = 0;
     pulseActive = false;
+    lastRelease = undefined;
     for (const press of pointers.values()) clearTimeout(press.timer);
     pointers.clear();
     physicalKeys.clear();
@@ -414,7 +437,7 @@
 
   function forwardPendingShifts() {
     for (const shift of pendingShifts) {
-      if (keyDown(16)) physicalKeys.set(shift, 16);
+      if (keyDown(16)) physicalKeys.set(shift, { code: 16, modifier: true });
     }
     pendingShifts.clear();
   }
@@ -442,7 +465,13 @@
     }
     if (operator) pendingShifts.clear();
     else forwardPendingShifts();
-    if (keyDown(code)) physicalKeys.set(event.code, code);
+    // Keep modifiers available for chords. Give ordinary keys a full scan
+    // even when a short physical key press ends before the ROM reads it.
+    if (code === 17) {
+      if (keyDown(code)) physicalKeys.set(event.code, { code, modifier: true });
+    } else {
+      physicalKeys.set(event.code, queuePress(code, false));
+    }
   }, true);
 
   document.addEventListener('keyup', event => {
@@ -451,10 +480,15 @@
       if (emulatorReady()) tap(keypad.querySelector('button[data-key="16"]'));
       return;
     }
-    const code = physicalKeys.get(event.code);
-    if (code === undefined) return;
+    const press = physicalKeys.get(event.code);
+    if (!press) return;
     event.preventDefault();
     physicalKeys.delete(event.code);
-    keyUp(code);
+    if (press.modifier) {
+      keyUp(press.code);
+    } else {
+      press.released = true;
+      press.finish?.();
+    }
   }, true);
 })();

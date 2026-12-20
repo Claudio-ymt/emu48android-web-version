@@ -29,6 +29,9 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+
+extern void web_service_browser(int delayMs);
+extern void web_poll_input_only(void);
 #endif
 
 
@@ -330,6 +333,33 @@ static __inline VOID CheckDisp(BOOL bSync)
 	return;
 }
 
+#ifdef __EMSCRIPTEN__
+static __inline VOID AdjustSpeed(VOID)
+{
+	if (!bEnableSlow || !(bCpuSlow || bKeySlow || bSoundSlow || nOpcSlow > 0))
+		return;
+
+	if (nOpcSlow > 0) --nOpcSlow;
+
+	// Batch about 2 ms of simulated time. The native wait spins on the
+	// clock, which would keep input events off the browser's main thread.
+	const DWORD cycles = (DWORD)Chipset.cycles - dwOldCyc;
+	if (cycles < dwT2Cycles * (SAMPLE / 500)) return;
+
+	const DWORD samples = cycles / dwT2Cycles;
+	dwOldCyc += samples * dwT2Cycles;
+	dwSpeedRef += samples * dwTickRef;
+
+	LARGE_INTEGER now;
+	QueryPerformanceCounter(&now);
+	const DWORD ticksPerMs = lFreq.LowPart / 1000;
+	const LONG remaining = (LONG)(dwSpeedRef - now.LowPart);
+	if (remaining > 0)
+		web_service_browser((remaining + ticksPerMs - 1) / ticksPerMs);
+	else if (remaining < -(LONG)(10 * ticksPerMs))
+		dwSpeedRef = now.LowPart;
+}
+#else
 static __inline VOID AdjustSpeed(VOID)		// adjust emulation speed
 {
 	// emulation slow down
@@ -364,6 +394,7 @@ static __inline VOID AdjustSpeed(VOID)		// adjust emulation speed
 	}
 	return;
 }
+#endif
 
 static __inline VOID SetT2Cycles(VOID)		// set device specific cpu cycles in interval
 {
@@ -674,14 +705,12 @@ UpdateContrast(Chipset.contrast);
 
 #ifdef __EMSCRIPTEN__
                         {
-                                extern void web_yield_to_browser(void);
-                                extern void web_poll_input_only(void);
                                 static unsigned int s_emcc_yield_ctr = 0;
                                 ++s_emcc_yield_ctr;
 
                                 // Full render/timer yield every 16384 opcodes.
                                 if ((s_emcc_yield_ctr & 0x3FFF) == 0) {
-                                        web_yield_to_browser();
+                                        web_service_browser(0);
                                 }
                                 // Lighter input-only yield halfway between full renders.
                                 else if ((s_emcc_yield_ctr & 0x1FFF) == 0) {
@@ -704,10 +733,8 @@ if (Chipset.Shutdn && !(nDbgState == DBG_STEPINTO || nDbgState == DBG_STEPOVER))
                         }
 
                         if (!Chipset.SoftInt) {
-                            extern void web_yield_to_browser(void);
                             while (!Chipset.bShutdnWake && nNextState == SM_RUN) {
-                                web_yield_to_browser();
-                                emscripten_sleep(10);
+                                web_service_browser(8);
                             }
                         } else {
                             Chipset.bShutdnWake = TRUE;

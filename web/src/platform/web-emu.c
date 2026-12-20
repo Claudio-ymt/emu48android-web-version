@@ -151,6 +151,8 @@ static SDL_Window   *gWindow   = NULL;
 static SDL_Renderer *gRenderer = NULL;
 static SDL_Texture  *gTexture  = NULL;
 static int gNeedRedraw = 1;
+static int gNeedRepaint = 1;
+static SDL_Rect gDisplayRegion;
 
 // ---------------------------------------------------------------------
 // Platform stubs for symbols that android-layer.c / emu-jni.c provided
@@ -188,7 +190,7 @@ void mainViewResizeCallback(int w, int h) {
                                      SDL_TEXTUREACCESS_STREAMING, w, h);
     }
     LOGD("Canvas resized to %dx%d", w, h);
-    gNeedRedraw = 1;
+    gNeedRepaint = 1;
 }
 // ---------------------------------------------------------------------
 // Additional stubs for symbols normally provided by android-layer.c /
@@ -410,9 +412,11 @@ static LRESULT OnKeyUp(int nVirtKey, LPARAM lKeyData) {
 
 // Public API (used by win32-layer.c via extern declarations)
 void draw(void) {
-    static int s_draw_log_ctr = 0;
-    s_draw_log_ctr++;
     OnPaint(NULL);
+}
+
+void web_invalidate_screen(void) {
+    gNeedRepaint = 1;
 }
 
 BOOL buttonDown(int x, int y)   { return OnLButtonDown(MK_LBUTTON, x, y); }
@@ -495,28 +499,24 @@ static int sdlKeyToWinVirtKey(SDL_Keycode key) {
 // Main loop driven by Emscripten
 // ---------------------------------------------------------------------
 
-static int web_drain_sdl_events(void) {
-    int handled = 0;
+static void web_drain_sdl_events(void) {
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
             case SDL_MOUSEBUTTONDOWN:
                 if (ev.button.button == SDL_BUTTON_LEFT) {
                     buttonDown(ev.button.x, ev.button.y);
-                    handled = 1;
                 }
                 break;
             case SDL_MOUSEBUTTONUP:
                 if (ev.button.button == SDL_BUTTON_LEFT) {
                     buttonUp(ev.button.x, ev.button.y);
-                    handled = 1;
                 }
                 break;
             case SDL_KEYDOWN: {
                 int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
                 if (virtKey) {
                     keyDown(virtKey);
-                    handled = 1;
                 }
                 break;
             }
@@ -524,66 +524,53 @@ static int web_drain_sdl_events(void) {
                 int virtKey = sdlKeyToWinVirtKey(ev.key.keysym.sym);
                 if (virtKey) {
                     keyUp(virtKey);
-                    handled = 1;
                 }
                 break;
             }
+            case SDL_WINDOWEVENT:
+                if (ev.window.event == SDL_WINDOWEVENT_EXPOSED)
+                    gNeedRedraw = 1;
+                break;
             default: break;
         }
     }
-    return handled;
+}
+
+static void web_present_frame(void) {
+    if (gNeedRepaint && nState == SM_RUN) {
+        gNeedRepaint = 0;
+        draw();
+    }
+    // The HTML keypad only shows a crop of the KML skin.
+    if (gNeedRedraw && webMainScreenPixels && gTexture && gRenderer) {
+        const SDL_Rect *region = NULL;
+        const BYTE *pixels = webMainScreenPixels;
+        if (gDisplayRegion.w > 0 && gDisplayRegion.h > 0 &&
+            gDisplayRegion.x + gDisplayRegion.w <= webMainScreenWidth &&
+            gDisplayRegion.y + gDisplayRegion.h <= webMainScreenHeight) {
+            region = &gDisplayRegion;
+            pixels += region->y * webMainScreenStride + region->x * 4;
+        }
+        SDL_UpdateTexture(gTexture, region, pixels, webMainScreenStride);
+        SDL_RenderClear(gRenderer);
+        SDL_RenderCopy(gRenderer, gTexture, region, region);
+        SDL_RenderPresent(gRenderer);
+        gNeedRedraw = 0;
+    }
 }
 
 void web_poll_input_only(void) {
-    if (web_drain_sdl_events() && nState == SM_RUN) {
-        draw();
-        if (webMainScreenPixels && gTexture && gRenderer) {
-            SDL_UpdateTexture(gTexture, NULL, webMainScreenPixels, webMainScreenStride);
-            SDL_RenderClear(gRenderer);
-            SDL_RenderCopy(gRenderer, gTexture, NULL, NULL);
-            SDL_RenderPresent(gRenderer);
-        }
-    }
+    web_drain_sdl_events();
+    web_present_frame();
     emscripten_sleep(0);
 }
 
-// =====================================================================
-// web_yield_to_browser
-// --------------------------------------------------------------------
-// Called from inside the CPU opcode loop via engine.c's Emscripten hook.
-// This is the full browser yield: timers, render, event drain, and sleep.
-// =====================================================================
-void web_yield_to_browser(void) {
+void web_service_browser(int delayMs) {
     extern void web_pump_timers(void);
     web_pump_timers();
-
     web_drain_sdl_events();
-
-    if (nState == SM_RUN) {
-        draw();
-    }
-
-    if (webMainScreenPixels && gTexture && gRenderer) {
-        SDL_UpdateTexture(gTexture, NULL, webMainScreenPixels, webMainScreenStride);
-        SDL_RenderClear(gRenderer);
-        SDL_RenderCopy(gRenderer, gTexture, NULL, NULL);
-        SDL_RenderPresent(gRenderer);
-    }
-
-    emscripten_sleep(0);
-}
-
-
-static void mainLoopIter(void) {
-    
-	// Unused after CPU starts — WorkerThread takes over the event loop.
-	 // Kept as a placeholder in case we want a pre-CPU phase later.
-    if (webMainScreenPixels && gTexture && gRenderer) {
-        SDL_UpdateTexture(gTexture, NULL, webMainScreenPixels, webMainScreenStride);
-        SDL_RenderClear(gRenderer);
-        SDL_RenderCopy(gRenderer, gTexture, NULL, NULL);
-        SDL_RenderPresent(gRenderer);
-    }
+    web_present_frame();
+    emscripten_sleep(delayMs);
 }
 
 // ---------------------------------------------------------------------
@@ -933,6 +920,14 @@ int main(int argc, char *argv[]) {
     // keyboard handling for the standalone Emscripten test page.
     if (EM_ASM_INT({ return Module.canvas.hasAttribute('data-dom-keyboard'); })) {
         SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
+        EM_ASM({
+            const viewport = Module.canvas.dataset.lcdViewport;
+            if (!viewport) return;
+            const values = viewport.split(' ').map(Number);
+            if (values.length === 4 && values.every(n => Number.isInteger(n) && n >= 0)) {
+                HEAP32.set(values, $0 >> 2);
+            }
+        }, &gDisplayRegion);
     }
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         LOGE("SDL_Init failed: %s", SDL_GetError());
@@ -953,7 +948,7 @@ if (emulatorStart("/assets/real50g-l.kml") != 0) {
     }
 
     // Initial render so the skin appears even before the CPU starts
-    web_yield_to_browser();
+    web_service_browser(0);
 
     // Force WorkerThread to run the init block (RomSwitch / StartTimers /
     // StartDisplay / UpdateMainDisplay). On native Emu48 nState starts as
@@ -981,7 +976,7 @@ if (emulatorStart("/assets/real50g-l.kml") != 0) {
 
     LOGD("=== Entering WorkerThread (CPU drives the event loop now) ===");
     LOGD("    forced nState=0x%X nNextState=%u (so init block will run)", nState, nNextState);
-    // WorkerThread is an infinite opcode loop. It calls web_yield_to_browser
+    // WorkerThread is an infinite opcode loop. It calls web_service_browser
     // periodically (from engine.c via Asyncify), which drains events, renders,
     // and yields back to the browser. We never return from this call.
     WorkerThread(NULL);
