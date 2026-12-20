@@ -64,7 +64,7 @@ From the `web/` directory, run:
 .\build.ps1
 ```
 
-This regenerates `emu48.js`, `emu48.wasm`, `emu48.data`, and `emu48.data.gz` in `dist/`. When publishing a new emulator build, copy all four files together to `html/` and bump `assetVersion` in `html/calculator.js` and the version of that script in both calculator pages. If building with a shell script, use `gzip -n -9 -c emu48.data > emu48.data.gz` in the output directory.
+This regenerates `emu48.js`, `emu48.wasm`, `emu48.data`, and `emu48.data.gz` in `dist/`. When publishing a new emulator build, copy all four files together to `html/` and bump `assetVersion` in `html/emulator-runtime.js` and the version of that script in the calculator and replay pages. If building with a shell script, use `gzip -n -9 -c emu48.data > emu48.data.gz` in the output directory.
 
 ## Run locally
 

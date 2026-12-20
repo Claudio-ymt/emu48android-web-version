@@ -317,7 +317,7 @@
         pulseTimer = setTimeout(() => {
           press.onRelease?.(pressed);
           playPulse();
-        }, guided ? 110 : releaseGap);
+        }, guided ? 195 : releaseGap);
       };
       if (press.released) press.finish();
     }, duration);

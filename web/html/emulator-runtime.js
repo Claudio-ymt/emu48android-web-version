@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const assetVersion = 'emu50g-scroll-v1';
+  const assetVersion = 'emu50g-replay-v1';
   const assetUrl = name => '/' + name + '?v=' + assetVersion;
 
   window.emu50gBoot = function({ preRun, onReady, loadError }) {

@@ -25,6 +25,9 @@
     [111, '÷'], [112, 'F1'], [113, 'F2'], [117, 'F6'], [190, '.']
   ]);
   const formatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
+  const resultFormatter = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 12, useGrouping: false });
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const verificationError = 'A pilha da HP 50g não confirmou o resultado. Clique em Recomeçar para tentar novamente.';
 
   function readNumber(input) {
     const text = String(input).trim().replace(',', '.').replace(/^([+-]?)\./, (_, sign) => sign + '0.');
@@ -73,11 +76,11 @@
     return keys;
   }
 
-  function describe(kind, re, im) {
-    const first = formatter.format(re);
-    const second = formatter.format(im);
+  function describe(kind, re, im, format = formatter) {
+    const first = format.format(re);
+    const second = format.format(im);
     if (kind === 'phasor') return first + '∠' + second + '°';
-    if (kind === 'complex') return '(' + first + (im < 0 ? ' − ' : ' + ') + formatter.format(Math.abs(im)) + 'i)';
+    if (kind === 'complex') return '(' + first + (im < 0 ? ' − ' : ' + ') + format.format(Math.abs(im)) + 'i)';
     return first;
   }
 
@@ -106,12 +109,55 @@
           kind === 'real' ? enter(first) : [16, 109, ...numberKeys(first), 17, 32, ...numberKeys(second), 13]);
       }
     }
-    add(operator.label + ' os dois valores', [operator.key]);
+    add(operator.label + ' os dois valores', [operator.key, 17, 13]);
     if (kind === 'phasor') {
       add('Duplicar o resultado e calcular o módulo com ABS', [13, 16, 111]);
       add('Trocar os níveis da pilha e calcular o ângulo com ARG', [39, 17, 111]);
     }
     return steps;
+  }
+
+  function expectedResult({ kind, op, a, b, ai, bi }) {
+    // The reference only checks the replay. The displayed result comes from the HP stack.
+    const radians = degrees => (degrees % 360) * Math.PI / 180;
+    if (kind === 'phasor') {
+      const [ac, bc] = [radians(ai), radians(bi)];
+      [a, ai, b, bi] = [a * Math.cos(ac), a * Math.sin(ac), b * Math.cos(bc), b * Math.sin(bc)];
+    }
+    let real, imaginary;
+    if (op === 'add') [real, imaginary] = [a + b, ai + bi];
+    if (op === 'sub') [real, imaginary] = [a - b, ai - bi];
+    if (op === 'mul') [real, imaginary] = [a * b - ai * bi, a * bi + ai * b];
+    if (op === 'div') {
+      const norm = b * b + bi * bi;
+      [real, imaginary] = [(a * b + ai * bi) / norm, (ai * b - a * bi) / norm];
+    }
+    if (kind === 'phasor') return [Math.hypot(real, imaginary), Math.atan2(imaginary, real) * 180 / Math.PI];
+    return [real, imaginary];
+  }
+
+  const close = (actual, expected) => Math.abs(actual - expected) <= 1e-8 * Math.max(1, Math.abs(expected));
+
+  async function verifiedResult(operation) {
+    const [expectedFirst, expectedSecond] = expectedResult(operation);
+    const module = window.Module;
+    const polar = operation.kind === 'phasor';
+    const complex = operation.kind === 'complex';
+    const deadline = performance.now() + 1800;
+    do {
+      if (module._web_replay_depth() === (polar ? 2 : 1)) {
+        const first = module._web_replay_number(polar ? 2 : 1, 0);
+        let second = (polar || complex) ? module._web_replay_number(1, complex ? 1 : 0) : 0;
+        if (complex && !Number.isFinite(second) && close(0, expectedSecond)) second = 0;
+        const secondMatches = polar
+          ? expectedFirst === 0 || (first === 0 && close(first, expectedFirst)) ||
+            close(((second - expectedSecond + 540) % 360) - 180, 0)
+          : close(second, expectedSecond);
+        if (Number.isFinite(second) && close(first, expectedFirst) && secondMatches) return [first, second];
+      }
+      await pause(150);
+    } while (performance.now() < deadline);
+    throw new Error(verificationError);
   }
 
   function updateFields() {
@@ -203,19 +249,25 @@
         stepItems[index].keys.hidden = false;
         status.textContent = 'Passo ' + (index + 1) + ' de ' + steps.length + '. ' + step.text + '.';
         for (const code of step.keys) await window.emu50gReplayKey(code);
+        await pause(170);
         ++index;
       }
       if (index === steps.length) {
+        const [first, second] = await verifiedResult(operation);
+        const displayed = operation.kind === 'phasor' && first === 0
+          ? 'módulo zero (ângulo indefinido)'
+          : describe(operation.kind, first, second, resultFormatter);
         status.textContent = operation.kind === 'phasor'
-          ? 'Resultado em polar. Nível 2 é o módulo e nível 1 é o ângulo em graus.'
-          : 'Cálculo concluído. Veja o resultado no nível 1 da pilha.';
+          ? 'Resultado em polar. A HP 50g retornou ' + displayed + '. Nível 2 é o módulo e nível 1 é o ângulo em graus.'
+          : 'Cálculo concluído. A HP 50g retornou ' + displayed + ' no nível 1 da pilha.';
       } else {
         status.textContent = 'Passo ' + index + ' de ' + steps.length + ' concluído.';
       }
     } catch (problem) {
       failed = true;
       console.error('Replay interrupted', problem);
-      showError('O emulador interrompeu a demonstração. Use Recomeçar para tentar novamente.');
+      showError(problem.message === verificationError
+        ? problem.message : 'O emulador interrompeu a demonstração. Use Recomeçar para tentar novamente.');
     } finally {
       running = false;
       updateButtons();
