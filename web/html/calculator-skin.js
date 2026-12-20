@@ -238,8 +238,10 @@
 
   // Leave enough time for the ROM to scan the key and to see its release.
   const minPress = 115;
+  const physicalMinPress = 165;
   const releaseGap = 55;
-  const repeatGap = 130;
+  const repeatGap = 200;
+  const repeatPress = 150;
   const holdDelay = 170;
   const swipeDistance = 9;
 
@@ -289,15 +291,16 @@
     pulseActive = true;
     // Releasing and pressing the same matrix contact needs extra time
     // for the ROM's release debounce. Other keys can follow sooner.
-    if (lastRelease?.code === press.code) {
-      const remaining = repeatGap - (performance.now() - lastRelease.time);
-      if (remaining > 0) {
-        pulseTimer = setTimeout(playPulse, remaining);
-        return;
-      }
+    const sameKey = lastRelease?.code === press.code;
+    const sinceRelease = sameKey ? performance.now() - lastRelease.time : Infinity;
+    if (sinceRelease < repeatGap) {
+      pulseTimer = setTimeout(playPulse, repeatGap - sinceRelease);
+      return;
     }
     pulseQueue.shift();
     const { code, key } = press;
+    let duration = key ? minPress : physicalMinPress;
+    if (sinceRelease < repeatGap + releaseGap) duration = Math.max(duration, repeatPress);
     const pressed = keyDown(code);
     key?.toggleAttribute('data-native', pressed);
     pulseTimer = setTimeout(() => {
@@ -308,7 +311,7 @@
         pulseTimer = setTimeout(playPulse, releaseGap);
       };
       if (press.released) press.finish();
-    }, minPress);
+    }, duration);
   }
 
   function queuePress(code, released, key) {
