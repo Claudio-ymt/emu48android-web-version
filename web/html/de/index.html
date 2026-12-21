@@ -63,11 +63,11 @@
   }
   </script>
   <link rel="stylesheet" href="/site.css?v=1">
-  <link rel="stylesheet" href="/calculator-skin.css?v=desktop-zoom">
+  <link rel="stylesheet" href="/calculator-skin.css?v=mobile-zoom">
   <link rel="stylesheet" href="/calculator-skeuomorphic.css?v=5">
   <script defer src="/analytics.js?v=1"></script>
   <script defer src="/calculator-skin.js?v=es-de"></script>
-  <script defer src="/calculator-zoom.js?v=1"></script>
+  <script defer src="/calculator-zoom.js?v=2"></script>
   <script defer src="/calculator.js?v=es-de"></script>
   <script async fetchpriority="low"
     src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3678946459781412"
@@ -103,6 +103,12 @@
     </div>
 
     <section class="hp-import" aria-label="HP-Dateien">
+      <div class="hp-import-actions">
+        <button id="importHpButton" class="hp-file-control hp-file-control--primary" type="button" disabled>HP-Datei importieren</button>
+        <button id="importHpHelpButton" class="hp-file-control hp-import-help-toggle" type="button"
+          aria-label="Hilfe zu HP-Dateien" aria-expanded="false" aria-controls="importHpHelp">i</button>
+        <input id="importHpFile" type="file" aria-label="HP-Datei auswählen" hidden>
+      </div>
       <div id="calculatorZoom" class="calculator-zoom" role="group" aria-label="Rechnergröße" hidden>
         <button id="calculatorZoomIn" type="button" aria-controls="calculator" aria-label="Vergrößern" title="Vergrößern" disabled>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -118,12 +124,6 @@
             <path d="m14.5 14.5 5 5M7.5 10h5"></path>
           </svg>
         </button>
-      </div>
-      <div class="hp-import-actions">
-        <button id="importHpButton" class="hp-file-control hp-file-control--primary" type="button" disabled>HP-Datei importieren</button>
-        <button id="importHpHelpButton" class="hp-file-control hp-import-help-toggle" type="button"
-          aria-label="Hilfe zu HP-Dateien" aria-expanded="false" aria-controls="importHpHelp">i</button>
-        <input id="importHpFile" type="file" aria-label="HP-Datei auswählen" hidden>
       </div>
       <p id="importHpStatus" role="status"></p>
       <button id="retryHpFile" class="hp-file-control" type="button" hidden>Erneut versuchen</button>

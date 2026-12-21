@@ -24,29 +24,39 @@
   }
 
   function updateFit() {
-    if (!desktop.matches) return;
-
-    const top = frame.getBoundingClientRect().top + window.scrollY;
-    const availableHeight = window.innerHeight - top - 16;
+    const bounds = frame.getBoundingClientRect();
+    const panelHeight = desktop.matches ? 0 : controls.getBoundingClientRect().bottom - bounds.bottom;
+    const top = bounds.top + window.scrollY;
+    const availableHeight = window.innerHeight - top - panelHeight - 16;
     // offsetHeight measures the unscaled calculator.
     const fit = Math.floor(100 * availableHeight / calculator.offsetHeight);
     minimum = Math.max(step, Math.min(100 - step, fit));
+    // A taller viewport when mobile browser chrome hides should not zoom the calculator back in.
+    if (!desktop.matches) minimum = Math.min(minimum, zoom);
     setZoom(zoom);
   }
 
-  function updateLayout() {
-    controls.hidden = !desktop.matches;
+  function changeZoom(percent) {
     if (desktop.matches) {
-      updateFit();
+      setZoom(percent);
+      return;
+    }
+
+    const controlsTop = controls.getBoundingClientRect().top;
+    setZoom(percent);
+    if (zoom === minimum) {
+      window.scrollTo(0, 0);
     } else {
-      setZoom(100);
+      // Keep the magnifiers under the user's finger between steps.
+      window.scrollBy(0, controls.getBoundingClientRect().top - controlsTop);
     }
   }
 
-  zoomIn.addEventListener('click', () => setZoom(Math.ceil((zoom + 1) / step) * step));
-  zoomOut.addEventListener('click', () => setZoom(Math.floor((zoom - 1) / step) * step));
-  desktop.addEventListener('change', updateLayout);
+  zoomIn.addEventListener('click', () => changeZoom(Math.ceil((zoom + 1) / step) * step));
+  zoomOut.addEventListener('click', () => changeZoom(Math.floor((zoom - 1) / step) * step));
+  desktop.addEventListener('change', updateFit);
   window.addEventListener('resize', updateFit);
   new ResizeObserver(updateFit).observe(calculator);
-  updateLayout();
+  controls.hidden = false;
+  updateFit();
 })();
