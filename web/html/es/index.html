@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Calculadora HP 50g en línea | emu50g</title>
+  <meta name="description" content="Usa la HP 50g en tu navegador. Calcula en RPN, dibuja gráficas e importa archivos HP.">
+  <meta name="author" content="Claudio_ymt">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://emu50g.com/es/">
+  <link rel="alternate" hreflang="en" href="https://emu50g.com/">
+  <link rel="alternate" hreflang="pt-BR" href="https://emu50g.com/pt-br/">
+  <link rel="alternate" hreflang="es" href="https://emu50g.com/es/">
+  <link rel="alternate" hreflang="de" href="https://emu50g.com/de/">
+  <link rel="alternate" hreflang="x-default" href="https://emu50g.com/">
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=hp-metal">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=hp-metal">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=hp-metal">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hp-metal">
+  <link rel="manifest" href="/site.webmanifest?v=emu50g">
+  <meta name="theme-color" content="#1a2230">
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://emu50g.com/es/">
+  <meta property="og:title" content="Calculadora HP 50g en línea | emu50g">
+  <meta property="og:description" content="Usa la HP 50g en tu navegador. Calcula en RPN, dibuja gráficas e importa archivos HP.">
+  <meta property="og:site_name" content="emu50g">
+  <meta property="og:image" content="https://emu50g.com/og-image.png?v=hp-metal">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Insignia metálica de la HP 50g sobre un fondo oscuro">
+
+  <!-- Twitter -->
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://emu50g.com/es/">
+  <meta name="twitter:title" content="Calculadora HP 50g en línea | emu50g">
+  <meta name="twitter:description" content="Usa la HP 50g en tu navegador. Calcula en RPN, dibuja gráficas e importa archivos HP.">
+  <meta name="twitter:image" content="https://emu50g.com/og-image.png?v=hp-metal">
+
+  <!-- Schema.org structured data -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "emu50g",
+    "url": "https://emu50g.com/es/",
+    "description": "Usa la HP 50g en tu navegador. Calcula en RPN, dibuja gráficas e importa archivos HP.",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any (web browser)",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/calculator-skin.css?v=13">
+  <link rel="stylesheet" href="/calculator-skeuomorphic.css?v=5">
+  <script defer src="/analytics.js?v=1"></script>
+  <script defer src="/calculator-skin.js?v=es-de"></script>
+  <script defer src="/calculator.js?v=es-de"></script>
+  <script async fetchpriority="low"
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3678946459781412"
+    crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <div class="loader" id="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Cargando la calculadora…</div>
+    <div class="loader-subtext">La primera vez puede tardar unos segundos</div>
+  </div>
+
+  <div class="calculator-workspace">
+    <main class="calculator" aria-label="Calculadora HP 50g" tabindex="-1">
+      <div class="calculator-bezel">
+        <header class="calculator-brand">
+          <span class="calculator-wordmark">
+            <span class="calculator-model">HP 50g</span>
+            <span class="calculator-kind">Graphing Calculator</span>
+          </span>
+          <img class="calculator-badge" src="/favicon.svg?v=hp-metal" alt="">
+        </header>
+        <div class="calculator-display">
+          <canvas id="canvas" width="538" height="1137" role="img"
+            aria-label="Pantalla de la calculadora" data-dom-keyboard data-lcd-viewport="65 103 401 263"></canvas>
+          <div class="screen-keys" id="screenKeys"></div>
+        </div>
+      </div>
+      <div class="calculator-keyboard" aria-label="Teclas de la calculadora" id="calculatorKeys"></div>
+    </main>
+
+    <section class="hp-import" aria-label="Archivos HP">
+      <div class="hp-import-actions">
+        <button id="importHpButton" class="hp-file-control hp-file-control--primary" type="button" disabled>Importar archivo HP</button>
+        <button id="importHpHelpButton" class="hp-file-control hp-import-help-toggle" type="button"
+          aria-label="Ayuda con archivos HP" aria-expanded="false" aria-controls="importHpHelp">i</button>
+        <input id="importHpFile" type="file" aria-label="Seleccionar un archivo HP" hidden>
+      </div>
+      <p id="importHpStatus" role="status"></p>
+      <button id="retryHpFile" class="hp-file-control" type="button" hidden>Reintentar</button>
+      <div id="savedHpFiles" hidden>
+        <label for="savedHpFile">Archivos guardados</label>
+        <div class="hp-import-saved-row">
+          <div class="hp-import-picker">
+            <select id="savedHpFile" class="hp-file-control"></select>
+          </div>
+          <button id="loadHpFile" class="hp-file-control" type="button">Cargar archivo</button>
+        </div>
+      </div>
+      <div id="importHpHelp" class="hp-import-help" hidden>
+        <p>Pulsa <strong>MODE</strong>, elige <strong>RPN</strong> en <strong>Operating Mode</strong> y confirma con <strong>OK</strong>. Descomprime el ZIP e importa el archivo binario de HP.</p>
+        <dl>
+          <dt>Programa</dt><dd>Pulsa <strong>EVAL</strong> para ejecutarlo. Si necesita argumentos, colócalos primero debajo del programa en la pila.</dd>
+          <dt>Biblioteca</dt><dd>Usa el puerto indicado en el README. Para el puerto 2 (Flash), pulsa <strong>2</strong>, <strong>ENTER</strong> y <strong>STO</strong>. Si el autor lo indica, apaga con <strong>OFF</strong> y vuelve a encender con <strong>ON</strong>.</dd>
+          <dt>Datos</dt><dd>Usa la lista, matriz u otro objeto en el nivel 1 de la pila. Para guardarlo con un nombre, pulsa <strong>STO</strong>.</dd>
+          <dt>Copia de seguridad o carpeta</dt><dd>Sigue las instrucciones de restauración o instalación del autor.</dd>
+        </dl>
+        <p><strong>Cargar archivo</strong> vuelve a colocar una copia guardada en la pila.</p>
+        <p><a href="/es/guia/importar-archivos-hp/">Guía de importación</a></p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="info">
+    <h1>Calculadora HP 50g en línea</h1>
+    <p>Usa la HP 50g en tu navegador para hacer cálculos en RPN, dibujar gráficas y trabajar con álgebra simbólica.</p>
+    <nav class="site-links" aria-label="Recursos e idiomas">
+      <a href="/es/guia/importar-archivos-hp/">Guía de importación</a>
+      <a href="/" lang="en" hreflang="en">English</a>
+      <a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português</a>
+      <a href="/de/" lang="de" hreflang="de">Deutsch</a>
+    </nav>
+    <details>
+      <summary>Política de privacidad</summary>
+      <p>El sitio se puede usar sin registrarse ni iniciar sesión. El responsable del sitio no recopila datos personales de forma directa.</p>
+      <p><strong>Cookies y almacenamiento local.</strong> La memoria de la calculadora, los ajustes y las copias de los archivos importados permanecen en tu navegador y no se envían al responsable del sitio.</p>
+      <p><strong>Estadísticas.</strong> Cloudflare ofrece estadísticas agregadas sin cookies. Google Analytics usa cookies y puede registrar datos como la ubicación aproximada, el dispositivo, el navegador, las páginas visitadas, el tiempo de uso, el origen de la visita y si se usó la calculadora. Consulta la <a href="https://policies.google.com/privacy?hl=es">política de privacidad de Google</a> y el <a href="https://tools.google.com/dlpage/gaoptout?hl=es">complemento para inhabilitar Google Analytics</a>.</p>
+      <p><strong>Publicidad.</strong> El sitio puede mostrar anuncios de Google AdSense. Google y sus socios pueden usar cookies para personalizar los anuncios. Puedes desactivar esta opción en la <a href="https://www.google.com/settings/ads">configuración de anuncios de Google</a>.</p>
+      <p>Si te ampara el RGPD o la LGPD, puedes solicitar el acceso, la rectificación o la eliminación de tus datos personales. Para consultas sobre privacidad, escribe a <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a>.</p>
+    </details>
+    <details>
+      <summary>Condiciones de uso</summary>
+      <p>El emulador es gratuito y se ofrece tal cual, sin garantías. Está pensado para uso personal y educativo. Úsalo bajo tu responsabilidad y verifica los resultados.</p>
+      <p>El autor no se hace responsable de pérdidas o daños derivados de su uso, incluidos los causados por resultados de cálculo incorrectos.</p>
+      <p>El núcleo del emulador se distribuye bajo la licencia GPL 2.0. El código fuente está disponible en el <a href="https://github.com/Claudio-ymt/emu48android">repositorio del proyecto</a>.</p>
+      <p>HP y HP 50g son marcas de HP Inc. Este proyecto es independiente de HP.</p>
+    </details>
+    <details>
+      <summary>Acerca del sitio y contacto</summary>
+      <p>Creado por Claudio_ymt. Envía tus preguntas y sugerencias a <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a> o <a href="https://github.com/Claudio-ymt/emu48android/issues">abre una incidencia en GitHub</a>.</p>
+    </details>
+  </footer>
+</body>
+</html>

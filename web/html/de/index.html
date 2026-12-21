@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>HP 50g Online-Rechner | emu50g</title>
+  <meta name="description" content="Nutze den HP 50g im Browser für UPN-Berechnungen (RPN), Funktionsgraphen und den Import von HP-Dateien.">
+  <meta name="author" content="Claudio_ymt">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://emu50g.com/de/">
+  <link rel="alternate" hreflang="en" href="https://emu50g.com/">
+  <link rel="alternate" hreflang="pt-BR" href="https://emu50g.com/pt-br/">
+  <link rel="alternate" hreflang="es" href="https://emu50g.com/es/">
+  <link rel="alternate" hreflang="de" href="https://emu50g.com/de/">
+  <link rel="alternate" hreflang="x-default" href="https://emu50g.com/">
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=hp-metal">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=hp-metal">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=hp-metal">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hp-metal">
+  <link rel="manifest" href="/site.webmanifest?v=emu50g">
+  <meta name="theme-color" content="#1a2230">
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:url" content="https://emu50g.com/de/">
+  <meta property="og:title" content="HP 50g Online-Rechner | emu50g">
+  <meta property="og:description" content="Nutze den HP 50g im Browser für UPN-Berechnungen (RPN), Funktionsgraphen und den Import von HP-Dateien.">
+  <meta property="og:site_name" content="emu50g">
+  <meta property="og:image" content="https://emu50g.com/og-image.png?v=hp-metal">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Metallplakette des HP 50g auf dunklem Hintergrund">
+
+  <!-- Twitter -->
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://emu50g.com/de/">
+  <meta name="twitter:title" content="HP 50g Online-Rechner | emu50g">
+  <meta name="twitter:description" content="Nutze den HP 50g im Browser für UPN-Berechnungen (RPN), Funktionsgraphen und den Import von HP-Dateien.">
+  <meta name="twitter:image" content="https://emu50g.com/og-image.png?v=hp-metal">
+
+  <!-- Schema.org structured data -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "emu50g",
+    "url": "https://emu50g.com/de/",
+    "description": "Nutze den HP 50g im Browser für UPN-Berechnungen (RPN), Funktionsgraphen und den Import von HP-Dateien.",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any (web browser)",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/calculator-skin.css?v=13">
+  <link rel="stylesheet" href="/calculator-skeuomorphic.css?v=5">
+  <script defer src="/analytics.js?v=1"></script>
+  <script defer src="/calculator-skin.js?v=es-de"></script>
+  <script defer src="/calculator.js?v=es-de"></script>
+  <script async fetchpriority="low"
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3678946459781412"
+    crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <div class="loader" id="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Rechner wird geladen …</div>
+    <div class="loader-subtext">Beim ersten Aufruf kann das ein paar Sekunden dauern</div>
+  </div>
+
+  <div class="calculator-workspace">
+    <main class="calculator" aria-label="HP 50g Taschenrechner" tabindex="-1">
+      <div class="calculator-bezel">
+        <header class="calculator-brand">
+          <span class="calculator-wordmark">
+            <span class="calculator-model">HP 50g</span>
+            <span class="calculator-kind">Graphing Calculator</span>
+          </span>
+          <img class="calculator-badge" src="/favicon.svg?v=hp-metal" alt="">
+        </header>
+        <div class="calculator-display">
+          <canvas id="canvas" width="538" height="1137" role="img"
+            aria-label="Rechnerdisplay" data-dom-keyboard data-lcd-viewport="65 103 401 263"></canvas>
+          <div class="screen-keys" id="screenKeys"></div>
+        </div>
+      </div>
+      <div class="calculator-keyboard" aria-label="Rechnertasten" id="calculatorKeys"></div>
+    </main>
+
+    <section class="hp-import" aria-label="HP-Dateien">
+      <div class="hp-import-actions">
+        <button id="importHpButton" class="hp-file-control hp-file-control--primary" type="button" disabled>HP-Datei importieren</button>
+        <button id="importHpHelpButton" class="hp-file-control hp-import-help-toggle" type="button"
+          aria-label="Hilfe zu HP-Dateien" aria-expanded="false" aria-controls="importHpHelp">i</button>
+        <input id="importHpFile" type="file" aria-label="HP-Datei auswählen" hidden>
+      </div>
+      <p id="importHpStatus" role="status"></p>
+      <button id="retryHpFile" class="hp-file-control" type="button" hidden>Erneut versuchen</button>
+      <div id="savedHpFiles" hidden>
+        <label for="savedHpFile">Gespeicherte Dateien</label>
+        <div class="hp-import-saved-row">
+          <div class="hp-import-picker">
+            <select id="savedHpFile" class="hp-file-control"></select>
+          </div>
+          <button id="loadHpFile" class="hp-file-control" type="button">Datei laden</button>
+        </div>
+      </div>
+      <div id="importHpHelp" class="hp-import-help" hidden>
+        <p>Drücke <strong>MODE</strong>, wähle unter <strong>Operating Mode</strong> den Eintrag <strong>RPN</strong> und bestätige mit <strong>OK</strong>. Entpacke ZIP-Dateien und importiere die HP-Binärdatei.</p>
+        <dl>
+          <dt>Programm</dt><dd>Starte es mit <strong>EVAL</strong>. Falls das Programm Argumente benötigt, lege sie vorher unter das Programm auf den Stack.</dd>
+          <dt>Bibliothek</dt><dd>Verwende den in der README-Datei angegebenen Port. Für Port 2 (Flash) drückst du <strong>2</strong>, <strong>ENTER</strong> und <strong>STO</strong>. Schalte den Rechner mit <strong>OFF</strong> aus und mit <strong>ON</strong> wieder ein, falls die Anleitung das verlangt.</dd>
+          <dt>Daten</dt><dd>Verwende die Liste, Matrix oder das Objekt auf Stack-Ebene 1. Mit <strong>STO</strong> kannst du das Objekt unter einem Namen speichern.</dd>
+          <dt>Sicherung oder Verzeichnis</dt><dd>Befolge die Hinweise des Autors zur Wiederherstellung oder Einrichtung.</dd>
+        </dl>
+        <p><strong>Datei laden</strong> legt eine gespeicherte Kopie wieder auf den Stack.</p>
+        <p><a href="/de/anleitung/hp-dateien-importieren/">Anleitung zum Import</a></p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="info">
+    <h1>HP 50g Online-Rechner</h1>
+    <p>Nutze den HP 50g im Browser für UPN-Berechnungen (RPN), Funktionsgraphen und symbolische Mathematik.</p>
+    <nav class="site-links" aria-label="Hilfe und Sprachen">
+      <a href="/de/anleitung/hp-dateien-importieren/">Anleitung zum Import</a>
+      <a href="/" lang="en" hreflang="en">English</a>
+      <a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português</a>
+      <a href="/es/" lang="es" hreflang="es">Español</a>
+    </nav>
+    <details>
+      <summary>Datenschutzerklärung</summary>
+      <p>Die Website lässt sich ohne Registrierung und Anmeldung nutzen. Der Betreiber erhebt keine personenbezogenen Daten direkt.</p>
+      <p><strong>Cookies und lokaler Speicher.</strong> Rechnerspeicher, Einstellungen und Kopien importierter Dateien bleiben in deinem Browser und werden nicht an den Betreiber übertragen.</p>
+      <p><strong>Statistik.</strong> Cloudflare liefert zusammengefasste Statistiken ohne Cookies. Google Analytics verwendet Cookies und kann den ungefähren Standort, das Gerät, den Browser, besuchte Seiten, die Aufenthaltsdauer, die Herkunft des Besuchs und die Nutzung des Rechners erfassen. Weitere Informationen findest du in der <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a>. Mit dem <a href="https://tools.google.com/dlpage/gaoptout?hl=de">Browser-Add-on von Google</a> kannst du Analytics deaktivieren.</p>
+      <p><strong>Werbung.</strong> Die Website kann Anzeigen von Google AdSense anzeigen. Google und seine Partner können Cookies verwenden, um Anzeigen zu personalisieren. Das kannst du in den <a href="https://www.google.com/settings/ads">Anzeigeneinstellungen von Google</a> deaktivieren.</p>
+      <p>Nach der DSGVO oder der brasilianischen LGPD kannst du gegebenenfalls Auskunft, Berichtigung oder Löschung deiner personenbezogenen Daten verlangen. Bei Fragen zum Datenschutz erreichst du uns unter <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a>.</p>
+    </details>
+    <details>
+      <summary>Nutzungsbedingungen</summary>
+      <p>Der Emulator ist kostenlos und wird ohne Gewähr für den privaten Gebrauch und zu Lernzwecken angeboten. Die Nutzung erfolgt auf eigene Verantwortung. Prüfe wichtige Ergebnisse.</p>
+      <p>Der Autor haftet nicht für Verluste oder Schäden durch die Verwendung, einschließlich Schäden aufgrund fehlerhafter Berechnungen.</p>
+      <p>Der Emulatorkern steht unter der GPL 2.0. Der Quellcode ist im <a href="https://github.com/Claudio-ymt/emu48android">Projekt-Repository</a> verfügbar.</p>
+      <p>HP und HP 50g sind Marken von HP Inc. Das Projekt wird unabhängig von HP betrieben.</p>
+    </details>
+    <details>
+      <summary>Über das Projekt und Kontakt</summary>
+      <p>Erstellt von Claudio_ymt. Fragen und Vorschläge kannst du per E-Mail an <a href="mailto:silvas.claudio@outlook.com">silvas.claudio@outlook.com</a> schicken oder <a href="https://github.com/Claudio-ymt/emu48android/issues">als Issue auf GitHub melden</a>.</p>
+    </details>
+  </footer>
+</body>
+</html>
