@@ -1930,10 +1930,6 @@ static int s_bitblt_total = 0;
 	return FALSE;
 }
 
-static inline DWORD PalettePixel(PALETTEENTRY color) {
-	return 0xFF000000u | ((DWORD)color.peRed << 16) | ((DWORD)color.peGreen << 8) | color.peBlue;
-}
-
 void StretchBltInternal(int xDest, int yDest, int wDest, int hDest,
                         const void *pixelsDestination, int destinationBitCount,
                         int destinationStride, int destinationWidth, int destinationHeight,
@@ -1943,33 +1939,6 @@ void StretchBltInternal(int xDest, int yDest, int wDest, int hDest,
                         DWORD rop, BOOL sourceTopDown, BOOL destinationTopDown,
                         const PALETTEENTRY *palPalEntry, COLORREF brushColor,
                         COLORREF backgroundColor) {
-	// The web LCD is a 4-bit bitmap scaled 3x in both directions. Expand
-	// one row and copy it twice, keeping the nibble order of the general blit.
-	if (sourceBitCount == 4 && destinationBitCount == 32 && rop == SRCCOPY &&
-	    palPalEntry && destinationTopDown && wSrc > 0 && hSrc > 0 &&
-	    wDest == 3 * wSrc && hDest == 3 * hSrc &&
-	    xSrc >= 0 && ySrc >= 0 && xSrc + wSrc <= sourceWidth && ySrc + hSrc <= sourceHeight &&
-	    xDest >= 0 && yDest >= 0 && xDest + wDest <= destinationWidth && yDest + hDest <= destinationHeight) {
-		for (int row = 0; row < hSrc; ++row) {
-			const int sy = sourceTopDown ? ySrc + row : sourceHeight - 1 - ySrc - row;
-			const BYTE *src = (const BYTE *)pixelsSource + sourceStride * sy;
-			BYTE *dst = (BYTE *)pixelsDestination + destinationStride * (yDest + 3 * row) + 4 * xDest;
-			DWORD *out = (DWORD *)dst;
-			for (int col = xSrc; col < xSrc + wSrc; ++col) {
-				const BYTE packed = src[col / 2];
-				const DWORD high = PalettePixel(palPalEntry[packed >> 4]);
-				const DWORD low = PalettePixel(palPalEntry[packed & 15]);
-				const DWORD first = (col & 1) ? low : high;
-				*out++ = first;
-				*out++ = (col & 1) ? high : low;
-				*out++ = first;
-			}
-			memcpy(dst + destinationStride, dst, (size_t)wDest * 4);
-			memcpy(dst + 2 * destinationStride, dst, (size_t)wDest * 4);
-		}
-		return;
-	}
-
 	int dst_maxx = xDest + wDest;
 	int dst_maxy = yDest + hDest;
 

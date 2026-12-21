@@ -32,7 +32,7 @@ body {
   box-shadow: inset 0 2px 0 #ae9b8a48, inset 0 -4px 0 #26222248, 0 13px 31px #1513126b;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
 }
 
 .hp-import {
@@ -226,11 +226,11 @@ button.hp-file-control:not(:disabled):active { transform: translateY(2px); }
   border: 0;
   background: transparent;
   cursor: pointer;
+  touch-action: pan-y pinch-zoom;
   -webkit-tap-highlight-color: transparent;
 }
 
 .screen-keys button[data-contact],
-.screen-keys button[data-tap],
 .screen-keys button[data-native] {
   background: #e4fff75c;
 }
@@ -347,6 +347,7 @@ button.hp-file-control:not(:disabled):active { transform: translateY(2px); }
   background: transparent;
   font: inherit;
   cursor: pointer;
+  touch-action: pan-y pinch-zoom;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -455,8 +456,6 @@ button.hp-file-control:not(:disabled):active { transform: translateY(2px); }
 .calc-key--operator .key-face,
 .calc-key--shift-left .key-face,
 .calc-key--shift-right .key-face { font-size: clamp(1.04rem, 5.1cqw, 1.72rem); }
-
-.calc-key[data-tap] .key-face { transform: translateY(2px); }
 
 .calc-key[data-contact] .key-face,
 .calc-key[data-native] .key-face {

@@ -47,9 +47,6 @@
   var persistQueue = Promise.resolve();
   var persistStarted = false;
   var persistenceReady = false;
-  var autosaveTimer;
-  var lastInteraction = -Infinity;
-  const autosaveQuietTime = 400;
 
   function syncPersistentState(reason) {
     persistQueue = persistQueue.then(function() {
@@ -68,21 +65,6 @@
     });
 
     return persistQueue;
-  }
-
-  function noteInteraction() {
-    lastInteraction = performance.now();
-  }
-
-  function scheduleAutosave(reason) {
-    clearTimeout(autosaveTimer);
-    const lastInput = Math.max(lastInteraction, Module.lastKeyActivity ?? -Infinity);
-    const remaining = autosaveQuietTime - (performance.now() - lastInput);
-    if (remaining > 0) {
-      autosaveTimer = setTimeout(scheduleAutosave, Math.ceil(remaining), reason);
-      return;
-    }
-    syncPersistentState(reason);
   }
 
   var importButton = document.getElementById('importHpButton');
@@ -272,15 +254,11 @@
     if (persistStarted) return;
     persistStarted = true;
 
-    setTimeout(scheduleAutosave, 5000, 'startup');
-    setInterval(scheduleAutosave, 15000, 'interval');
-    window.addEventListener('scroll', noteInteraction, { passive: true });
-    window.addEventListener('pointerdown', noteInteraction, { passive: true });
-    window.addEventListener('keydown', noteInteraction, { passive: true });
+    setTimeout(function() { syncPersistentState('startup'); }, 5000);
+    setInterval(function() { syncPersistentState('interval'); }, 15000);
 
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'hidden') {
-        clearTimeout(autosaveTimer);
         syncPersistentState('hidden');
       }
     });
@@ -289,9 +267,27 @@
     });
   };
 
-  const Module = window.emu50gBoot({
-    loadError: messages.loadFailed,
-    preRun(module) {
+  const assetVersion = 'emu50g-input-v1';
+  const assetUrl = name => '/' + name + '?v=' + assetVersion;
+
+  function showLoadError() {
+    const loader = document.getElementById('loader');
+    if (!loader) return;
+    loader.querySelector('.loader-spinner').hidden = true;
+    loader.querySelector('.loader-text').textContent = messages.loadFailed;
+    loader.querySelector('.loader-subtext').hidden = true;
+  }
+
+  var Module = window.Module = {
+    locateFile: function(path, prefix) {
+      if (path === 'emu48.data' || path === 'emu48.wasm') {
+        return assetUrl(path);
+      }
+      return prefix + path;
+    },
+    canvas: document.getElementById('canvas'),
+    onAbort: showLoadError,
+    preRun: [function(module) {
       var fs = module.FS || Module.FS;
       var idbfs = module.IDBFS || Module.IDBFS;
 
@@ -313,11 +309,59 @@
         console.error('IDBFS mount failed:', e);
         module.removeRunDependency('idbfs');
       }
-    },
-    onReady() {
+    }],
+    onRuntimeInitialized: function() {
+      var loader = document.getElementById('loader');
+      if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(function() { loader.remove(); }, 500);
+      }
       importButton.disabled = typeof Module._web_import_object !== 'function';
       if (persistenceReady) renderSavedHpFiles();
       window.emu50gStartPersistence();
     }
-  });
+  };
+
+  async function preloadWasm() {
+    try {
+      const response = await fetch(assetUrl('emu48.wasm'));
+      if (response.ok) Module.wasmBinary = await response.arrayBuffer();
+    } catch (err) {
+      // Let Emscripten retry the WASM request during startup.
+      console.warn('Could not preload the emulator:', err);
+    }
+  }
+
+  async function startEmulator() {
+    if (typeof DecompressionStream === 'function') {
+      // Download the other two assets in parallel while unpacking the data file.
+      const wasm = preloadWasm();
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'script';
+      link.href = assetUrl('emu48.js');
+      document.head.append(link);
+      try {
+        const response = await fetch(assetUrl('emu48.data.gz'));
+        if (!response.ok || !response.body) throw new Error('Compressed package unavailable');
+        const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+        let data = await new Response(stream).arrayBuffer();
+        Module.getPreloadedPackage = (_name, expectedSize) => {
+          const packageData = data;
+          data = null;
+          return packageData?.byteLength === expectedSize ? packageData : null;
+        };
+      } catch (err) {
+        // Emscripten will fetch the uncompressed data file itself.
+        console.warn('Using the uncompressed emulator package:', err);
+      }
+      await wasm;
+    }
+    const script = document.createElement('script');
+    script.src = assetUrl('emu48.js');
+    script.onerror = showLoadError;
+    document.head.append(script);
+  }
+
+  startEmulator();
 })();

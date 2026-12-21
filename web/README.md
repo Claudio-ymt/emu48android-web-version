@@ -64,7 +64,7 @@ From the `web/` directory, run:
 .\build.ps1
 ```
 
-This regenerates `emu48.js`, `emu48.wasm`, `emu48.data`, and `emu48.data.gz` in `dist/`. When publishing a new emulator build, copy all four files together to `html/` and bump `assetVersion` in `html/emulator-runtime.js` and the version of that script in the calculator and replay pages. If building with a shell script, use `gzip -n -9 -c emu48.data > emu48.data.gz` in the output directory.
+This regenerates `emu48.js`, `emu48.wasm`, `emu48.data`, and `emu48.data.gz` in `dist/`. When publishing a new emulator build, copy all four files together to `html/` and bump `assetVersion` in `html/calculator.js` and the version of that script in both calculator pages. If building with a shell script, use `gzip -n -9 -c emu48.data > emu48.data.gz` in the output directory.
 
 ## Run locally
 
@@ -99,15 +99,3 @@ The generated `.js` and `.wasm` files are build outputs. The corresponding sourc
 ## Contact
 
 Made by Claudio_ymt — silvas.claudio@outlook.com
-
-## Calculation replay
-
-Use `/reproduzir/` to share a calculation as a sequence of keys on a fresh HP 50g. The browser runs the calculator after the visitor selects **Executar tudo** or **Próximo passo**. A replay uses a temporary calculator session.
-
-- `v=1` selects the current link format.
-- `kind=real`, `complex`, or `phasor` selects how to read the two operands.
-- `op=add`, `sub`, `mul`, or `div` selects the operation.
-- `a` and `b` are the two real numbers, real parts, or magnitudes.
-- `ai` and `bi` are the imaginary parts or phase angles in degrees. Omit them for real numbers.
-
-To show 10∠30° + 10∠−30°, use `/reproduzir/?v=1&kind=phasor&op=add&a=10&ai=30&b=10&bi=-30`.

@@ -10,11 +10,6 @@
 #include "Emu48.h"
 #include "io.h"
 
-#ifdef __EMSCRIPTEN__
-#include <emscripten.h>
-#include <math.h>
-#endif
-
 #define fnRadix		51						// fraction mark
 #define fnApprox	105						// exact / approx. mode (HP49G)
 
@@ -622,45 +617,6 @@ static INT DoComplex(DWORD dwAddress,LPTSTR cp,INT nSize)
 	Npeek(byNumber,dwAddress,ARRAYSIZEOF(byNumber));
 	return RPL_GetComplex(byNumber,12,3,GetRadix(),cp,nSize);
 }
-
-
-#ifdef __EMSCRIPTEN__
-EMSCRIPTEN_KEEPALIVE
-int web_replay_depth(void)
-{
-	return nState == SM_RUN && bDocumentAvail ? (int)RPL_Depth() : -1;
-}
-
-EMSCRIPTEN_KEEPALIVE
-double web_replay_number(unsigned int level, unsigned int component)
-{
-	if (web_replay_depth() < 0 || level == 0 || component > 1) return NAN;
-	const DWORD address = RPL_Pick(level);
-	if (!address) return NAN;
-
-	const DWORD type = Read5(address);
-	if (component && type != DOCMP) return NAN;
-	char text[128];
-	INT length;
-	if (type == DOINT && Read5(address + 5) < sizeof(text)) {
-		length = DoInt(address + 5, text, sizeof(text));
-	} else if (type == DOREAL || type == DOCMP) {
-		BYTE number[16];
-		Npeek(number, address + 5 + component * sizeof(number), sizeof(number));
-		length = RPL_GetBcd(number, 12, 3, '.', text, sizeof(text));
-	} else if (type == 0x02911) {
-		return Read5(address + 5);
-	} else {
-		return NAN;
-	}
-	if (length <= 0 || (size_t)length >= sizeof(text)) return NAN;
-
-	text[length] = '\0';
-	char *end;
-	const double value = strtod(text, &end);
-	return end != text && *end == '\0' ? value : NAN;
-}
-#endif
 
 
 //################
