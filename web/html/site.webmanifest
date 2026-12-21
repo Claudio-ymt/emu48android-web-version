@@ -3,13 +3,13 @@
   "short_name": "emu50g",
   "icons": [
     {
-      "src": "/web-app-manifest-192x192.png?v=hp-metal",
+      "src": "/web-app-manifest-192x192.png?v=emu50g-metal",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/web-app-manifest-512x512.png?v=hp-metal",
+      "src": "/web-app-manifest-512x512.png?v=emu50g-metal",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
