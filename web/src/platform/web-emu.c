@@ -559,18 +559,29 @@ static void web_present_frame(void) {
     }
 }
 
-void web_poll_input_only(void) {
-    web_drain_sdl_events();
-    web_present_frame();
-    emscripten_sleep(0);
-}
+// A zero-delay timeout is clamped when it repeatedly reschedules itself.
+// Yield to a browser task without that delay while the calculator is visible.
+EM_ASYNC_JS(void, web_yield_now, (), {
+    if (document.hidden || typeof MessageChannel === 'undefined') {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        return;
+    }
+    const channel = Module.webYieldChannel ||= new MessageChannel();
+    await new Promise(resolve => {
+        channel.port1.onmessage = resolve;
+        channel.port2.postMessage(null);
+    });
+});
 
 void web_service_browser(int delayMs) {
     extern void web_pump_timers(void);
     web_pump_timers();
     web_drain_sdl_events();
     web_present_frame();
-    emscripten_sleep(delayMs);
+    if (delayMs > 0)
+        emscripten_sleep(delayMs);
+    else
+        web_yield_now();
 }
 
 // ---------------------------------------------------------------------

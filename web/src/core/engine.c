@@ -31,7 +31,6 @@
 #include <emscripten.h>
 
 extern void web_service_browser(int delayMs);
-extern void web_poll_input_only(void);
 #endif
 
 
@@ -611,6 +610,13 @@ UINT SwitchToState(UINT nNewState)
 
 UINT WorkerThread(LPVOID pParam)
 {
+#ifdef __EMSCRIPTEN__
+	// Time slices avoid paying for a browser yield after every small opcode batch
+	// on fast devices, while still giving slower devices time to handle input.
+	const double webSliceMs = 4.0;
+	double webNextYield = 0;
+	unsigned int webOpcodes = 0;
+#endif
 	LARGE_INTEGER lDummyInt;				// sample timer ticks
 	QueryPerformanceFrequency(&lDummyInt);	// init timer ticks
 	lDummyInt.QuadPart /= SAMPLE;			// calculate sample ticks
@@ -704,18 +710,9 @@ UpdateContrast(Chipset.contrast);
                         AdjustSpeed();                                  // adjust emulation speed
 
 #ifdef __EMSCRIPTEN__
-                        {
-                                static unsigned int s_emcc_yield_ctr = 0;
-                                ++s_emcc_yield_ctr;
-
-                                // Full render/timer yield every 16384 opcodes.
-                                if ((s_emcc_yield_ctr & 0x3FFF) == 0) {
-                                        web_service_browser(0);
-                                }
-                                // Lighter input-only yield halfway between full renders.
-                                else if ((s_emcc_yield_ctr & 0x1FFF) == 0) {
-                                        web_poll_input_only();
-                                }
+                        if ((++webOpcodes & 0x3FF) == 0 && emscripten_get_now() >= webNextYield) {
+                                web_service_browser(0);
+                                webNextYield = emscripten_get_now() + webSliceMs;
                         }
 #endif                
                 }

@@ -334,7 +334,7 @@
     });
   };
 
-  const assetVersion = 'emu50g-scroll-v1';
+  const assetVersion = 'emu50g-cpu-slices-v1';
   const assetUrl = name => '/' + name + '?v=' + assetVersion;
 
   function showLoadError() {
