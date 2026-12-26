@@ -257,12 +257,15 @@
   let lastRelease;
   let recordedUse = false;
 
-  // Leave enough time for the ROM to scan the key and to see its release.
-  const minPress = 115;
-  const physicalMinPress = 165;
-  const releaseGap = 55;
-  const repeatGap = 200;
-  const repeatPress = 150;
+  // The ROM needs time to debounce contacts even after reading the matrix.
+  const minPress = 100;
+  const physicalMinPress = 120;
+  const releaseGap = 40;
+  const repeatGap = 155;
+  const repeatPress = 140;
+  const scanDebounce = 25;
+  const scanRetry = 12;
+  const scanLimit = 260;
   const holdDelay = 170;
   const swipeDistance = 9;
 
@@ -325,15 +328,24 @@
     let duration = key ? minPress : physicalMinPress;
     if (sinceRelease < repeatGap + releaseGap) duration = Math.max(duration, repeatPress);
     const pressed = keyDown(code);
+    const scanDeadline = performance.now() + scanLimit;
     key?.toggleAttribute('data-native', pressed);
+    function finish() {
+      if (pressed && performance.now() < scanDeadline) {
+        const age = Module._web_key_scan_age?.() ?? Infinity;
+        if (age < scanDebounce) {
+          pulseTimer = setTimeout(finish, age < 0 ? scanRetry : scanDebounce - age);
+          return;
+        }
+      }
+      if (pressed) keyUp(code);
+      lastRelease = { code, time: performance.now() };
+      if (key && (!nativeKeys.has(code) || !keypad.contains(key))) key.removeAttribute('data-native');
+      pulseTimer = setTimeout(playPulse, releaseGap);
+    }
     pulseTimer = setTimeout(() => {
-      press.finish = () => {
-        if (pressed) keyUp(code);
-        lastRelease = { code, time: performance.now() };
-        if (key && (!nativeKeys.has(code) || !keypad.contains(key))) key.removeAttribute('data-native');
-        pulseTimer = setTimeout(playPulse, releaseGap);
-      };
-      if (press.released) press.finish();
+      press.finish = finish;
+      if (press.released) finish();
     }, duration);
   }
 

@@ -12,6 +12,22 @@
 
 DWORD dwKeyMinDelay = 50;					// minimum time for key hold
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+// A web tap can end while the CPU is still waiting for browser time.
+// Track new contacts until the emulated CPU reads their keyboard rows.
+static WORD webUnreadRows;
+static BOOL webUnreadOn;
+static double webLastKeyScan;
+
+EMSCRIPTEN_KEEPALIVE double web_key_scan_age(void)
+{
+	if (webUnreadRows || webUnreadOn) return -1;
+	return emscripten_get_now() - webLastKeyScan;
+}
+#endif
+
 static WORD Keyboard_GetIR(VOID)
 {
 	WORD r = 0;
@@ -60,6 +76,15 @@ VOID ScanKeyboard(BOOL bActive, BOOL bReset)
 
 		Chipset.in = Keyboard_GetIR();		// update Chipset.in register
 		Chipset.in |= Chipset.IR15X;		// add ON key
+
+#ifdef __EMSCRIPTEN__
+		if (bActive && ((webUnreadRows & Chipset.out) || webUnreadOn))
+		{
+			webUnreadRows &= ~Chipset.out;
+			webUnreadOn = FALSE;
+			webLastKeyScan = emscripten_get_now();
+		}
+#endif
 
 		// interrupt for any new pressed keys?
 		bKbdInt = (Chipset.in && (wOldIn & 0x1FF) == 0) || Chipset.IR15X || bReset;
@@ -110,6 +135,9 @@ VOID KeyboardEvent(BOOL bPress, UINT out, UINT in)
 	if (in == 0x8000)						// ON key ?
 	{
 		Chipset.IR15X = bPress?0x8000:0x0000; // refresh special ON key flag
+#ifdef __EMSCRIPTEN__
+		webUnreadOn = bPress;
+#endif
 	}
 	else
 	{
@@ -123,6 +151,12 @@ VOID KeyboardEvent(BOOL bPress, UINT out, UINT in)
 			Chipset.Keyboard_Row[out] |= in; // set key marker in keyboard row
 		else
 			Chipset.Keyboard_Row[out] &= (~in); // clear key marker in keyboard row
+#ifdef __EMSCRIPTEN__
+		if (bPress)
+			webUnreadRows |= 1u << out;
+		else if (Chipset.Keyboard_Row[out] == 0)
+			webUnreadRows &= ~(1u << out);
+#endif
 	}
 	AdjKeySpeed();							// adjust key repeat speed
 	ScanKeyboard(FALSE,FALSE);				// update Chipset.in register by 1ms keyboard poll
